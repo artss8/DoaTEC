@@ -80,10 +80,10 @@ require __DIR__ . '/../includes/header.php';
                             <?php foreach ($itens as $item): ?>
                                 <tr>
                                     <td><?= e($item['nome_item']) ?></td>
-                                    <td><?= (int) $item['meta_item'] ?></td>
-                                    <td><?= (int) $item['qtd_arrecadada'] ?></td>
-                                    <td><?= (int) $item['qtd_a_caminho'] ?></td>
-                                    <td><?= (int) $item['qtd_faltante'] ?></td>
+                                    <td><?= numero($item['meta_item']) ?></td>
+                                    <td><?= numero($item['qtd_arrecadada']) ?></td>
+                                    <td><?= numero($item['qtd_a_caminho']) ?></td>
+                                    <td><?= numero($item['qtd_faltante']) ?></td>
                                     <td><?= barra_progresso($item['qtd_arrecadada'], $item['meta_item']) ?></td>
                                 </tr>
                             <?php endforeach; ?>

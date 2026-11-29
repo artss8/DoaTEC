@@ -1,6 +1,4 @@
 <?php
-defined('BASE_URL') or exit;
-
 /*
  * DoaTEC — organizador/secao_painel.php
  * Dono: Rhyan (Pessoa 4) · Tipo: seção do painel (incluída por includes/painel.php)
@@ -14,6 +12,10 @@ defined('BASE_URL') or exit;
  *    [ ] tirar o print desta seção para o manual após integrar com admin/ e doador/
  */
 
+if (!defined('BASE_URL')) {
+    exit; // não deixa abrir este arquivo direto pela URL
+}
+
 if (empty($campanha)) {
     return;
 }
@@ -23,9 +25,13 @@ $entregas_pendentes = pendentes($id_campanha_painel);
 $tem_imagem = !empty($campanha['img_campanha']);
 ?>
 
-<div class="card mb-4">
+<section class="secao">
+<p class="rotulo">Recebimentos</p>
+<h2 class="titulo-secao">Entregas aguardando confirmação</h2>
+<p class="texto-suave">Confira a quantidade que chegou ao ponto de coleta. Só o que for confirmado entra no total.</p>
+
+<div class="card">
     <div class="card-body">
-        <h2 class="card-titulo">Entregas aguardando confirmação</h2>
         <?php if (!$entregas_pendentes): ?>
             <?= aviso_vazio('Nenhuma entrega aguardando confirmação no momento.') ?>
         <?php else: ?>
@@ -49,7 +55,7 @@ $tem_imagem = !empty($campanha['img_campanha']);
                             <tr>
                                 <td><?= e($entrega['nome_usuario']) ?></td>
                                 <td><?= e($entrega['nome_item']) ?></td>
-                                <td><?= (int) $entrega['qtd_prometida'] ?></td>
+                                <td><?= numero($entrega['qtd_prometida']) ?> <?= e($entrega['unidade_medida']) ?></td>
                                 <td><?= e($data_intencao) ?></td>
                                 <td>
                                     <form method="post" action="<?= e(BASE_URL) ?>/organizador/processar_organizador.php" class="acoes">
@@ -74,11 +80,15 @@ $tem_imagem = !empty($campanha['img_campanha']);
         <?php endif; ?>
     </div>
 </div>
+</section>
 
-<div class="card mb-4">
+<section class="secao">
+<p class="rotulo">Campanha</p>
+<h2 class="titulo-secao">Imagem da campanha</h2>
+<p class="texto-suave">Formatos aceitos: JPG, PNG ou WEBP (máximo de 2 MB). A imagem aparece no topo do painel.</p>
+
+<div class="card">
     <div class="card-body">
-        <h2 class="card-titulo">Imagem da campanha</h2>
-        <p class="texto-suave mb-3">Formatos aceitos: JPG, PNG ou WEBP (máximo de 2 MB).</p>
         <form method="post" action="<?= e(BASE_URL) ?>/organizador/processar_organizador.php" enctype="multipart/form-data" class="row g-3 align-items-end">
             <input type="hidden" name="acao" value="enviar_imagem">
             <input type="hidden" name="id_campanha" value="<?= $id_campanha_painel ?>">
@@ -103,3 +113,4 @@ $tem_imagem = !empty($campanha['img_campanha']);
         <?php endif; ?>
     </div>
 </div>
+</section>

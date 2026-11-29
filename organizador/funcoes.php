@@ -141,9 +141,7 @@ function salvar_imagem($id_campanha, $arquivo)
         return 'Não foi possível validar o tipo da imagem.';
     }
     $mime = finfo_file($finfo, $arquivo['tmp_name']);
-    if (is_resource($finfo)) {
-        finfo_close($finfo);
-    }
+    finfo_close($finfo); // no PHP 8 o finfo não é mais "resource"; fecha direto
 
     $extensoes = [
         'image/jpeg' => 'jpg',
@@ -155,7 +153,7 @@ function salvar_imagem($id_campanha, $arquivo)
     }
 
     // Confirma que o conteúdo é decodificável como imagem real.
-    if (@getimagesize($arquivo['tmp_name']) === false) {
+    if (getimagesize($arquivo['tmp_name']) === false) {
         return 'O arquivo enviado não é uma imagem válida.';
     }
 

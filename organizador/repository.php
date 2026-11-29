@@ -26,7 +26,8 @@ function repo_total_por_item($id_campanha, $order_by = 'nome_item ASC')
             WHERE id_campanha = ?
             ORDER BY {$order_by}";
 
-    $stmt = mysqli_prepare(db(), $sql);
+    $stmt = mysqli_stmt_init(db());      // mesmo padrão da aula (a12t04.php)
+    mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'i', $id_campanha);
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
@@ -54,7 +55,8 @@ function repo_pendentes($id_campanha)
               AND d.status_doacao = 'PENDENTE'
             ORDER BY d.dt_intencao ASC, d.id_doacao ASC";
 
-    $stmt = mysqli_prepare(db(), $sql);
+    $stmt = mysqli_stmt_init(db());      // mesmo padrão da aula (a12t04.php)
+    mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'i', $id_campanha);
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
@@ -80,7 +82,8 @@ function repo_confirmar_doacao($id_doacao, $qtd, $id_recebedor)
             WHERE id_doacao = ?
               AND status_doacao = 'PENDENTE'";
 
-    $stmt = mysqli_prepare(db(), $sql);
+    $stmt = mysqli_stmt_init(db());      // mesmo padrão da aula (a12t04.php)
+    mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'iii', $qtd, $id_recebedor, $id_doacao);
     mysqli_stmt_execute($stmt);
     $afetadas = mysqli_stmt_affected_rows($stmt);
@@ -96,7 +99,8 @@ function repo_campanha_imagem($id_campanha, $nome_ou_null)
             SET img_campanha = ?
             WHERE id_campanha = ?";
 
-    $stmt = mysqli_prepare(db(), $sql);
+    $stmt = mysqli_stmt_init(db());      // mesmo padrão da aula (a12t04.php)
+    mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'si', $nome_ou_null, $id_campanha);
     $ok = mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
@@ -113,7 +117,8 @@ function repo_organizador_imagem_atual($id_campanha)
             WHERE id_campanha = ?
             LIMIT 1";
 
-    $stmt = mysqli_prepare(db(), $sql);
+    $stmt = mysqli_stmt_init(db());      // mesmo padrão da aula (a12t04.php)
+    mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'i', $id_campanha);
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
@@ -124,5 +129,8 @@ function repo_organizador_imagem_atual($id_campanha)
     }
     mysqli_stmt_close($stmt);
 
-    return $linha ?: null;
+    if (!$linha) {
+        return null;
+    }
+    return $linha;
 }
