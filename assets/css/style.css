@@ -85,6 +85,12 @@
     --dt-texto-suave: #5E6B66;
     --dt-borda: #E3E0D8;
 
+    /* Cores medidas no protótipo do Figma (tela do doador) */
+    --dt-titulo: #123C34;          /* títulos grandes */
+    --dt-laranja-escuro: #C86125;  /* "66 faltam" */
+    --dt-verde-medio: #53A17F;     /* fim do degradê da barra fina */
+    --dt-faixa: #F0F3EF;           /* fundo da faixa "Minhas doações" */
+
     /* Tons derivados (fundos de badge e alerta) */
     --dt-verde-claro: #E4EDEA;
     --dt-laranja-claro: #FBEBDD;
@@ -131,6 +137,7 @@ body {
 
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: 'Manrope', 'DM Sans', sans-serif; /* títulos do Figma */
     color: var(--dt-texto);
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -372,7 +379,7 @@ a:hover {
     vertical-align: middle;
 }
 
-.tabela-doatec thead th {
+.tabela-doatec th {
     color: var(--dt-texto-suave);
     font-size: 0.75rem;
     font-weight: 700;
@@ -382,15 +389,17 @@ a:hover {
     white-space: nowrap;
 }
 
-.tabela-doatec thead th a {
+.tabela-doatec th a {
     color: inherit;
 }
 
+.tabela-doatec th,
 .tabela-doatec td {
+    padding: 1rem 1.25rem;
     border-color: var(--dt-borda);
 }
 
-.tabela-doatec tbody tr:hover {
+.tabela-doatec tr:hover td {
     background: var(--dt-creme);
 }
 
@@ -466,33 +475,82 @@ a:hover {
 /* ==========================================================================
    12. Topo e rodapé (header.php e footer.php)
    ========================================================================== */
-.navbar-doatec {
-    background: var(--dt-verde);
-    padding-top: 0.9rem;
-    padding-bottom: 0.9rem;
+/* Topo claro do Figma */
+.topo-doatec {
+    background: var(--dt-creme);
+    border-bottom: 1px solid var(--dt-borda);
+    padding: 0.9rem 0;
 }
 
-.navbar-doatec .nav-link {
-    color: rgba(255, 255, 255, 0.85);
-    font-weight: 500;
-}
-
-.navbar-doatec .nav-link:hover {
-    color: var(--dt-branco);
+.topo-conteudo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
 .logo-doatec {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: -0.02em;
+    color: var(--dt-verde);
+    text-decoration: none;
 }
 
 .logo-doatec .tec {
-    color: var(--dt-laranja);
+    color: var(--dt-laranja-forte);
 }
 
+.topo-usuario {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--dt-verde);
+    color: var(--dt-branco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.topo-nome {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.topo-nome small {
+    color: var(--dt-texto-suave);
+}
+
+.link-senha {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--dt-texto-suave);
+}
+
+/* Rodapé */
 .rodape-doatec {
     background: var(--dt-verde-escuro);
     color: rgba(255, 255, 255, 0.8);
+}
+
+.logo-rodape {
+    color: var(--dt-branco);
+}
+
+.logo-rodape .tec {
+    color: var(--dt-laranja);
 }
 
 
@@ -527,9 +585,240 @@ a:hover {
 
 
 /* ==========================================================================
-   14. Celular pq podemos pensar no mobile :)
+   14. Tela do doador (painel, Minhas doações e Quero doar)
+   ========================================================================== */
+
+/* Hero da campanha */
+.hero-campanha {
+    padding: 2rem 0 3rem;
+}
+
+.hero-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+}
+
+.badge-campanha {
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.badge-campanha::before {          /* bolinha antes de "Campanha ativa" */
+    content: "\25CF  ";
+}
+
+.titulo-hero {
+    color: var(--dt-titulo);
+    font-size: clamp(2.2rem, 1.5rem + 2.5vw, 3.4rem);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+}
+
+.hero-descricao {
+    max-width: 34rem;
+}
+
+.info-entrega {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.5rem;
+    margin-top: 1.25rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.info-item div {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.info-item small {
+    color: var(--dt-texto-suave);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hero-campanha .img-campanha {
+    max-height: 340px;
+    border-radius: 24px;
+    box-shadow: 0 18px 40px rgba(18, 60, 52, 0.18);
+}
+
+.hero-campanha .img-campanha-vazia {   /* sem foto: bloco verde no lugar */
+    height: 300px;
+    border: 0;
+    background: linear-gradient(135deg, var(--dt-verde), var(--dt-verde-medio));
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Títulos de seção ("O que falta doar?", "Minhas doações") */
+.titulo-secao {
+    color: var(--dt-texto);
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.4rem;
+}
+
+.secao > .texto-suave,
+.faixa-historico > .texto-suave {
+    margin-bottom: 1.5rem;
+}
+
+/* Card de item */
+.card-item {
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.card-item-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.card-item-topo h3 {
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-bottom: 0.1rem;
+}
+
+.icone-item {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.icone-laranja { background: var(--dt-laranja-claro); }
+.icone-verde   { background: var(--dt-verde-claro); }
+
+.icone-pequeno {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.icone-pequeno img {
+    width: 16px;
+}
+
+.card-item-numeros {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.card-item-numeros p {
+    margin: 0;
+}
+
+.numero-grande {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--dt-texto);
+    margin-right: 0.25rem;
+}
+
+.texto-faltam {
+    color: var(--dt-laranja-escuro);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* Barra fina do Figma: barra_progresso(..., true) */
+.progress-fina {
+    height: 7px;
+    margin: 0.75rem 0 1.25rem;
+    background: var(--dt-borda);
+}
+
+.progress-fina .progress-bar {
+    background: linear-gradient(90deg, var(--dt-verde), var(--dt-verde-medio));
+}
+
+/* Faixa "Seu histórico / Minhas doações" */
+.faixa-historico {
+    background: var(--dt-faixa);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    margin-bottom: 2rem;
+}
+
+.item-tabela {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.link-cancelar {
+    color: var(--dt-vermelho);
+    padding: 0;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link-cancelar:hover {
+    color: var(--dt-vermelho);
+    text-decoration: underline;
+}
+
+/* Cartão "Doar <item>" (no Figma é um modal) */
+.cartao-doar {
+    position: relative;
+    max-width: 30rem;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: var(--dt-creme);
+    box-shadow: 0 24px 60px rgba(18, 60, 52, 0.18);
+}
+
+.cartao-doar .fechar {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    font-size: 1.5rem;
+    color: var(--dt-texto-suave);
+    text-decoration: none;
+}
+
+.cartao-doar .input-group-text {
+    background: var(--dt-branco);
+    border-color: var(--dt-borda);
+    color: var(--dt-texto-suave);
+}
+
+
+/* ==========================================================================
+   15. Celular pq podemos pensar no mobile :)
    ========================================================================== */
 @media (max-width: 576px) {
+    .topo-nome,
+    .link-senha {
+        display: none;      /* no celular fica só o avatar e o Sair */
+    }
+
+    .faixa-historico {
+        padding: 1.5rem 1rem;
+    }
+
     .card-body {
         padding: 1.1rem;
     }

@@ -1,116 +1,182 @@
 <?php
 /*
  * DoaTEC — includes/painel.php
- * Dono: Pessoa 3 (visual) · PRONTO · incluído só pelo index.php
+ * Dono: Arthur (visual) · FRONT PRONTO · incluído só pelo index.php
  *
- * PAINEL ÚNICO: a mesma tela para todo mundo. O que muda é o perfil:
+ * PAINEL ÚNICO (igual ao Figma). A mesma tela para todo mundo; o que muda
+ * é o perfil:
  *
- *   ┌───────────────────────────┬──────────────────────────────────────┐
- *   │ Campanha (igual p/ todos) │ O que a campanha precisa             │
- *   │ imagem, status, local,    │ item · meta · recebido · falta · %   │
- *   │ horário                   │ (igual p/ todos, vem de              │
- *   │ [botões do perfil]        │  total_por_item)                     │
- *   └───────────────────────────┴──────────────────────────────────────┘
- *   Seção do perfil (cada uma na pasta do seu dono):
- *     visitante    -> nada (só os botões Entrar / Cadastrar)
- *     DOADOR       -> doador/secao_painel.php       (Arthur)
- *     ORGANIZADOR  -> organizador/secao_painel.php  (Rhyan)
- *     ADMIN        -> admin/secao_painel.php        (Riva)
- *                     + organizador/secao_painel.php (admin também confirma)
+ *   1. Hero da campanha: status, título, descrição, ponto de entrega e
+ *      horário à esquerda; imagem da campanha à direita.
+ *   2. "O que falta doar?": um card por item (meta, recebido, falta, barra).
+ *      - Doador: botão "Quero doar" (vai para doador/doar.php)
+ *      - Visitante: botão "Entrar para doar"
+ *   3. Seção do perfil (cada arquivo é de uma pessoa):
+ *      DOADOR      -> doador/secao_painel.php       (Arthur)
+ *      ORGANIZADOR -> organizador/secao_painel.php  (Rhyan)
+ *      ADMIN       -> admin/secao_painel.php        (Riva)
+ *                     + organizador/secao_painel.php
  *
- * As seções recebem pronta a variável $campanha (array ou null).
- *
- * #ToDo
- *    [ ] tirar os function_exists quando campanha_atual (P2) e
- *        total_por_item (P4) estiverem prontas
- *    [ ] ajustar o visual ao Figma
+ * #ToDo (back)
+ *    [ ] quando campanha_atual(), pontos_da_campanha() e total_por_item()
+ *        existirem, apagar os blocos TEMPORÁRIOS abaixo
  */
 
-$perfil   = usuario_logado()['perfil_usuario'] ?? null;
+$perfil = usuario_logado()['perfil_usuario'] ?? null;
 
-// Enquanto a P2 e a P4 não terminam as funções, o painel abre sem quebrar.
-$campanha = function_exists('campanha_atual') ? campanha_atual() : null;
-$itens    = ($campanha && function_exists('total_por_item'))
-    ? total_por_item($campanha['id_campanha'], 'falta')
-    : [];
+// ---------------------------------------------------------------------------
+// DADOS DA CAMPANHA
+// Se a função do back já existe, usa ela. Senão, usa os dados TEMPORÁRIOS
+// do protótipo do Figma (só para montar o front).
+// Regra: se a campanha é temporária, pontos e itens também são temporários
+// (assim nunca aparece título de mentira com itens do banco).
+// ---------------------------------------------------------------------------
+$temporario = !function_exists('campanha_atual');
 
-// Botões de ação: a única coisa do bloco comum que muda por perfil.
-$botoes = [];
-if ($perfil === null) {
-    $botoes[] = botao_link('Entrar para doar', 'usuarios/login.php');
-    $botoes[] = botao_link('Criar conta', 'usuarios/cadastro.php', 'outline-primary');
-} elseif ($perfil === 'DOADOR') {
-    if ($campanha && $campanha['status_campanha'] === 'ATIVA') {
-        $botoes[] = botao_link('Quero doar', 'doador/doar.php', 'laranja');
+if (!$temporario) {
+    $campanha = campanha_atual();
+} else {
+    // TEMPORÁRIO (front)
+    $campanha = [
+        'id_campanha'        => 1,
+        'titulo_campanha'    => 'Arrecadação de Leite',
+        'descricao_campanha' => 'Doe leite e ajude a fortalecer a alimentação de famílias atendidas por instituições de Araraquara.',
+        'img_campanha'       => null,
+        'status_campanha'    => 'ATIVA',
+    ];
+}
+
+$pontos = [];
+$itens  = [];
+if ($campanha) {
+    if (!$temporario && function_exists('pontos_da_campanha')) {
+        $pontos = pontos_da_campanha($campanha['id_campanha']);
+    } elseif ($temporario) {
+        // TEMPORÁRIO (front)
+        $pontos = [
+            ['nome_ponto' => 'Recepção da Fatec Araraquara', 'horario_entrega' => 'das 9h às 17h'],
+        ];
     }
-} else { // ORGANIZADOR e ADMIN
-    $botoes[] = botao_link('Relatório de arrecadação', 'organizador/relatorio.php', 'outline-primary');
-    if ($perfil === 'ADMIN') {
-        $botoes[] = botao_link('Nova campanha', 'admin/campanha.php');
-        if ($campanha) {
-            $botoes[] = botao_link('Itens e metas', 'admin/itens.php?id_campanha=' . (int) $campanha['id_campanha'], 'outline-primary');
-        }
-        $botoes[] = botao_link('Usuários e perfis', 'usuarios/perfis.php', 'outline-secondary');
+
+    if (!$temporario && function_exists('total_por_item')) {
+        $itens = total_por_item($campanha['id_campanha'], 'nome');
+    } elseif ($temporario) {
+        // TEMPORÁRIO (front)
+        $itens = [
+            ['id_item' => 1, 'nome_item' => 'Leite integral',    'unidade_medida' => 'litros', 'meta_item' => 150, 'qtd_arrecadada' => 84, 'qtd_faltante' => 66],
+            ['id_item' => 2, 'nome_item' => 'Leite sem lactose', 'unidade_medida' => 'litros', 'meta_item' => 60,  'qtd_arrecadada' => 26, 'qtd_faltante' => 34],
+            ['id_item' => 3, 'nome_item' => 'Leite em pó',       'unidade_medida' => 'latas',  'meta_item' => 40,  'qtd_arrecadada' => 18, 'qtd_faltante' => 22],
+        ];
     }
 }
+
+// Textos do status da campanha (o badge do Figma é "Campanha ativa")
+$status_texto = ['ATIVA' => 'Campanha ativa', 'PAUSADA' => 'Campanha pausada', 'ENCERRADA' => 'Campanha encerrada'];
 ?>
 
 <?php if (!$campanha): ?>
     <?= aviso_vazio('Nenhuma campanha no momento.') ?>
-    <div class="d-flex flex-wrap gap-2 mb-4"><?= implode(' ', $botoes) ?></div>
 <?php else: ?>
-    <div class="row g-4 mb-4">
-        <div class="col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <?= imagem_campanha($campanha['img_campanha']) ?>
-                    <p class="rotulo mt-3 mb-1">Campanha</p>
-                    <h1 class="h4">
-                        <?= e($campanha['titulo_campanha']) ?>
-                        <?= badge_status($campanha['status_campanha']) ?>
-                    </h1>
-                    <p class="texto-suave"><?= e($campanha['descricao_campanha']) ?></p>
-                    <p class="mb-1"><strong>Onde entregar:</strong> <?= e($campanha['local_entrega']) ?></p>
-                    <p><strong>Horário:</strong> <?= e($campanha['horario_entrega']) ?></p>
-                    <div class="d-flex flex-wrap gap-2"><?= implode(' ', $botoes) ?></div>
-                </div>
-            </div>
-        </div>
 
-        <div class="col-lg-8">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="card-titulo">O que a campanha precisa</h2>
-                    <?php if (!$itens): ?>
-                        <?= aviso_vazio('Nenhum item cadastrado ainda.') ?>
-                    <?php else: ?>
-                        <div class="table-responsive">
-                            <table class="table tabela-doatec">
-                                <thead>
-                                    <tr><th>Item</th><th>Meta</th><th>Recebido</th><th>Falta</th><th class="w-25">Progresso</th></tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($itens as $item): ?>
-                                        <tr>
-                                            <td><?= e($item['nome_item']) ?></td>
-                                            <td><?= (int) $item['meta_item'] ?></td>
-                                            <td><?= (int) $item['qtd_arrecadada'] ?></td>
-                                            <td><?= (int) $item['qtd_faltante'] ?></td>
-                                            <td><?= barra_progresso($item['qtd_arrecadada'], $item['meta_item']) ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
+    <!-- 1. HERO DA CAMPANHA -->
+    <section class="hero-campanha row g-4 align-items-center">
+        <div class="col-lg-6">
+            <p class="hero-status">
+                <span class="badge-campanha status-<?= e(strtolower($campanha['status_campanha'])) ?>">
+                    <?= e($status_texto[$campanha['status_campanha']] ?? $campanha['status_campanha']) ?>
+                </span>
+                <span class="texto-suave">Fatec Araraquara</span>
+            </p>
+
+            <h1 class="titulo-hero"><?= e($campanha['titulo_campanha']) ?></h1>
+            <p class="texto-suave hero-descricao"><?= e($campanha['descricao_campanha']) ?></p>
+
+            <?php foreach ($pontos as $ponto): ?>
+                <div class="info-entrega">
+                    <div class="info-item">
+                        <img src="<?= e(BASE_URL) ?>/assets/img/icone-local.svg" alt="">
+                        <div>
+                            <small>Ponto de entrega</small>
+                            <strong><?= e($ponto['nome_ponto']) ?></strong>
                         </div>
+                    </div>
+                    <div class="info-item">
+                        <img src="<?= e(BASE_URL) ?>/assets/img/icone-horario.svg" alt="">
+                        <div>
+                            <small>Horário</small>
+                            <strong><?= e($ponto['horario_entrega']) ?></strong>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+
+            <?php if ($perfil === 'ORGANIZADOR' || $perfil === 'ADMIN'): ?>
+                <div class="acoes mt-4">
+                    <?= botao_link('Relatório de arrecadação', 'organizador/relatorio.php', 'outline-primary') ?>
+                    <?php if ($perfil === 'ADMIN'): ?>
+                        <?= botao_link('Nova campanha', 'admin/campanha.php') ?>
+                        <?= botao_link('Usuários e perfis', 'usuarios/perfis.php', 'outline-primary') ?>
                     <?php endif; ?>
                 </div>
-            </div>
+            <?php endif; ?>
         </div>
-    </div>
+
+        <div class="col-lg-6">
+            <?= imagem_campanha($campanha['img_campanha']) ?>
+        </div>
+    </section>
+
+    <!-- 2. O QUE FALTA DOAR -->
+    <section class="secao">
+        <p class="rotulo">Necessidades da campanha</p>
+        <h2 class="titulo-secao">O que falta doar?</h2>
+        <p class="texto-suave">Cada contribuição nos aproxima da meta. Escolha um item para ajudar.</p>
+
+        <?php if (!$itens): ?>
+            <?= aviso_vazio('Nenhum item cadastrado ainda.') ?>
+        <?php else: ?>
+            <div class="row g-4">
+                <?php foreach ($itens as $i => $item): ?>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card card-item">
+                            <div class="card-item-topo">
+                                <div>
+                                    <h3><?= e($item['nome_item']) ?></h3>
+                                    <small class="texto-suave"><?= e($item['unidade_medida']) ?></small>
+                                </div>
+                                <?php if ($i % 2 == 0): ?>
+                                    <span class="icone-item icone-laranja"><img src="<?= e(BASE_URL) ?>/assets/img/icone-item.svg" alt=""></span>
+                                <?php else: ?>
+                                    <span class="icone-item icone-verde"><img src="<?= e(BASE_URL) ?>/assets/img/icone-item-verde.svg" alt=""></span>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="card-item-numeros">
+                                <p>
+                                    <span class="numero-grande"><?= numero($item['qtd_arrecadada']) ?></span>
+                                    <small class="texto-suave">de <?= numero($item['meta_item']) ?> recebidos</small>
+                                </p>
+                                <span class="texto-faltam"><?= numero($item['qtd_faltante']) ?> faltam</span>
+                            </div>
+
+                            <?= barra_progresso($item['qtd_arrecadada'], $item['meta_item'], true) ?>
+
+                            <?php if ($perfil === 'DOADOR' && $campanha['status_campanha'] === 'ATIVA'): ?>
+                                <?= botao_link('Quero doar →', 'doador/doar.php?id_item=' . (int) $item['id_item'], 'outline-primary w-100') ?>
+                            <?php elseif ($perfil === null): ?>
+                                <?= botao_link('Entrar para doar →', 'usuarios/login.php', 'outline-primary w-100') ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
 <?php endif; ?>
 
 <?php
-// Seção específica do perfil (cada arquivo é de uma pessoa).
+// 3. Seção específica do perfil (cada arquivo é de uma pessoa).
 if ($perfil === 'DOADOR') {
     require __DIR__ . '/../doador/secao_painel.php';
 } elseif ($perfil === 'ORGANIZADOR') {

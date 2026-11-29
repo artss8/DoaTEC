@@ -11,7 +11,8 @@
  *    botao_acao($texto, $url, $campos, $cor, $confirmar)  botão que envia POST
  *    imagem_campanha($arquivo)                            imagem ou "Sem imagem"
  *    badge_status($status)                                PENDENTE, RECEBIDA...
- *    barra_progresso($recebido, $meta)                    barra com a %
+ *    barra_progresso($recebido, $meta, $fina)             barra com a % (ou fina, sem texto)
+ *    numero($valor)                                       quantidade sem zeros (84.000 -> 84)
  *    aviso_vazio($texto)                                  lista vazia
  *    link_ordenar($texto, $ordem, $ordem_atual)           título de coluna ordenável
  *
@@ -61,15 +62,30 @@ function badge_status($status)
 {
     $validos = ['PENDENTE', 'RECEBIDA', 'CANCELADA', 'ATIVA', 'PAUSADA', 'ENCERRADA'];
     $classe = in_array($status, $validos, true) ? 'status-' . strtolower($status) : 'status-cancelada';
-    return '<span class="badge ' . $classe . '">' . e($status) . '</span>';
+    // "PENDENTE" aparece como "Pendente", igual ao Figma (ucfirst + strtolower)
+    return '<span class="badge ' . $classe . '">' . e(ucfirst(strtolower($status))) . '</span>';
 }
 
 // Barra de progresso: recebido em relação à meta, no máximo 100%.
-function barra_progresso($recebido, $meta)
+// $fina = true desenha a barra fina do Figma (sem o número da %).
+function barra_progresso($recebido, $meta, $fina = false)
 {
     $pct = $meta > 0 ? (int) min(100, round($recebido / $meta * 100)) : 0;
-    return '<div class="progress" role="progressbar" aria-valuenow="' . $pct . '" aria-valuemin="0" aria-valuemax="100">'
-        . '<div class="progress-bar" style="width: ' . $pct . '%">' . $pct . '%</div></div>';
+    $classe = $fina ? 'progress progress-fina' : 'progress';
+    $texto = $fina ? '' : $pct . '%';
+    return '<div class="' . $classe . '" role="progressbar" aria-valuenow="' . $pct . '" aria-valuemin="0" aria-valuemax="100">'
+        . '<div class="progress-bar" style="width: ' . $pct . '%">' . $texto . '</div></div>';
+}
+
+// Quantidade sem zeros sobrando. O banco guarda DECIMAL, então 84.000 vira
+// "84" e 2.500 vira "2,5" (number_format, como visto em aula).
+function numero($valor)
+{
+    $n = (float) $valor;
+    if ($n == (int) $n) {
+        return number_format($n, 0, ',', '.');
+    }
+    return number_format($n, 1, ',', '.');
 }
 
 // Aviso para quando uma lista não tem nada.

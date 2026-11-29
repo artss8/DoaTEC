@@ -41,11 +41,18 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // 3. Conexão única com o banco. Só conecta quando alguém chama db().
+//    Testa a conexão com if, como no conecta.php das aulas: se o MySQL estiver
+//    desligado ou o banco não existir, mostra uma mensagem em vez de erro fatal.
 function db()
 {
     static $con = null;
     if ($con === null) {
-        $con = mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+        mysqli_report(MYSQLI_REPORT_OFF);   // só durante a conexão, para o if funcionar
+        $con = @mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+        if (!$con) {
+            exit('Não foi possível conectar ao banco de dados. Ligue o MySQL no XAMPP e importe database/DoaTEC.sql.');
+        }
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         mysqli_set_charset($con, 'utf8mb4');
     }
     return $con;
