@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <!-- Logo do DoaTEC: coração com "+" sobre quadrado verde arredondado -->
+  <rect width="40" height="40" rx="10" fill="#1B4A40"/>
+  <path d="M20 29.5s-8.5-5.1-8.5-11a4.6 4.6 0 0 1 8.5-2.5 4.6 4.6 0 0 1 8.5 2.5c0 5.9-8.5 11-8.5 11z"
+        fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M20 17.5v6M17 20.5h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+</svg>
