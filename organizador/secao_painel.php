@@ -1,47 +1,105 @@
 <?php
+defined('BASE_URL') or exit;
+
 /*
  * DoaTEC — organizador/secao_painel.php
- * Dono: Pessoa 4 · Tipo: seção do painel (incluída por includes/painel.php)
+ * Dono: Rhyan (Pessoa 4) · Tipo: seção do painel (incluída por includes/painel.php)
  * Aparece para: ORGANIZADOR e ADMIN
  *
- * 1) PROMPT PARA IA
- *    VISUAL (paleta do Figma, igual para todo o grupo): cores e fonte vêm
- *    SÓ de assets/css/style.css. Nunca escreva cor nas páginas (nada de
- *    hex, rgb ou style="color:..."). Use: btn-primary (verde #1B4A40),
- *    btn-outline-primary, bg-primary, text-primary, .rotulo (laranja forte
- *    #D9772B, caixa alta), .text-destaque (laranja #F2A469), .painel-verde,
- *    .titulo-grande, .card (branco) e as funções de includes/componentes.php.
- *    Fundo creme #F5F3EE, texto #1F2B28, texto suave text-secondary
- *    (#5E6B66), fonte DM Sans. Se faltar alguma classe, peça à Pessoa 3.
- *    Regras do DoaTEC: PHP procedural; este arquivo só tem HTML e pequenos
- *    trechos PHP; todo texto com e(); Bootstrap 5 e as funções de
- *    includes/componentes.php. NÃO inclua header, footer nem iniciar: o
- *    painel já fez isso. A variável $campanha já existe (pode ser null).
+ * Exibe:
+ *   1. Card "Entregas aguardando confirmação" com formulário para confirmar a quantidade recebida
+ *   2. Card "Imagem da campanha" para enviar, substituir ou remover a imagem
  *
- *    Escreva organizador/secao_painel.php. Primeira linha:
- *        defined('BASE_URL') or exit;   (bloqueia abrir pela URL)
- *    Se $campanha for null, não mostre nada. Senão, dois cards:
- *    1. "Entregas aguardando confirmação": tabela de
- *       pendentes($campanha['id_campanha']) com doador, item, prometido e
- *       data; em cada linha um formulário POST para
- *       organizador/processar_organizador.php com hidden acao=confirmar e
- *       id_doacao, campo qtd_recebida (number, min 1, já preenchido com o
- *       prometido) e botão "Confirmar recebimento". Vazio: aviso_vazio().
- *    2. "Imagem da campanha": formulário POST com
- *       enctype="multipart/form-data", hidden acao=enviar_imagem e
- *       id_campanha, <input type="file" name="imagem" accept="image/*"> e
- *       botão "Enviar" (ou "Substituir" se já houver imagem); se houver,
- *       botao_acao('Remover imagem', 'organizador/processar_organizador.php',
- *       ['acao' => 'remover_imagem', 'id_campanha' => ...], 'danger',
- *       'Remover a imagem?'). A imagem em si já aparece no bloco da
- *       campanha do painel.
- *
- * 2) CONTEXTO
- *    O organizador pode mudar a quantidade: prometeu 3 e entregou 2, ele
- *    digita 2. Só esse número entra no total. O admin também vê esta seção.
- *
- * 3) #ToDo
- *    [ ] card de pendências com confirmar
- *    [ ] card da imagem (enviar, substituir, remover)
- *    [ ] print para o manual
+ * #ToDo
+ *    [ ] tirar o print desta seção para o manual após integrar com admin/ e doador/
  */
+
+if (empty($campanha)) {
+    return;
+}
+
+$id_campanha_painel = (int) $campanha['id_campanha'];
+$entregas_pendentes = pendentes($id_campanha_painel);
+$tem_imagem = !empty($campanha['img_campanha']);
+?>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="card-titulo">Entregas aguardando confirmação</h2>
+        <?php if (!$entregas_pendentes): ?>
+            <?= aviso_vazio('Nenhuma entrega aguardando confirmação no momento.') ?>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table tabela-doatec">
+                    <thead>
+                        <tr>
+                            <th>Doador</th>
+                            <th>Item</th>
+                            <th>Prometido</th>
+                            <th>Data</th>
+                            <th>Confirmar recebimento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($entregas_pendentes as $entrega): ?>
+                            <?php
+                            $timestamp_intencao = !empty($entrega['dt_intencao']) ? strtotime((string) $entrega['dt_intencao']) : false;
+                            $data_intencao = $timestamp_intencao !== false ? date('d/m/Y H:i', $timestamp_intencao) : '—';
+                            ?>
+                            <tr>
+                                <td><?= e($entrega['nome_usuario']) ?></td>
+                                <td><?= e($entrega['nome_item']) ?></td>
+                                <td><?= (int) $entrega['qtd_prometida'] ?></td>
+                                <td><?= e($data_intencao) ?></td>
+                                <td>
+                                    <form method="post" action="<?= e(BASE_URL) ?>/organizador/processar_organizador.php" class="acoes">
+                                        <input type="hidden" name="acao" value="confirmar">
+                                        <input type="hidden" name="id_doacao" value="<?= (int) $entrega['id_doacao'] ?>">
+                                        <input type="number"
+                                               name="qtd_recebida"
+                                               class="form-control form-control-sm w-auto"
+                                               min="1"
+                                               step="1"
+                                               value="<?= (int) $entrega['qtd_prometida'] ?>"
+                                               aria-label="Quantidade recebida"
+                                               required>
+                                        <button type="submit" class="btn btn-sm btn-primary">Confirmar recebimento</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="card-titulo">Imagem da campanha</h2>
+        <p class="texto-suave mb-3">Formatos aceitos: JPG, PNG ou WEBP (máximo de 2 MB).</p>
+        <form method="post" action="<?= e(BASE_URL) ?>/organizador/processar_organizador.php" enctype="multipart/form-data" class="row g-3 align-items-end">
+            <input type="hidden" name="acao" value="enviar_imagem">
+            <input type="hidden" name="id_campanha" value="<?= $id_campanha_painel ?>">
+            <div class="col-md-8">
+                <label for="imagem-campanha" class="form-label">Arquivo de imagem</label>
+                <input type="file" id="imagem-campanha" name="imagem" class="form-control" accept="image/*" required>
+            </div>
+            <div class="col-md-4 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary"><?= $tem_imagem ? 'Substituir' : 'Enviar' ?></button>
+            </div>
+        </form>
+        <?php if ($tem_imagem): ?>
+            <div class="mt-3">
+                <?= botao_acao(
+                    'Remover imagem',
+                    'organizador/processar_organizador.php',
+                    ['acao' => 'remover_imagem', 'id_campanha' => $id_campanha_painel],
+                    'danger',
+                    'Remover a imagem?'
+                ) ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>

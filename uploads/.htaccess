@@ -1,16 +1,21 @@
 # DoaTEC — uploads/.htaccess
-# Dono: Pessoa 4 · Tipo: proteção da pasta de imagens
+# Dono: Rhyan (Pessoa 4) · Tipo: proteção da pasta de imagens (Apache 2.4 / XAMPP)
 #
-# 1) PROMPT PARA IA
-#    Escreva o .htaccess da pasta uploads/ do DoaTEC (Apache 2.4 do XAMPP):
-#    bloquear qualquer script (php, phtml, phar, cgi, sh) com <FilesMatch>
-#    + "Require all denied", permitir só jpg, jpeg, png e webp e desligar a
-#    listagem (Options -Indexes). Não use php_flag. Comente em português.
-#
-# 2) CONTEXTO
-#    Segunda barreira do upload: mesmo que um arquivo perigoso passasse
-#    pela validação do PHP, o Apache não o executaria aqui.
-#
-# 3) #ToDo
-#    [ ] regras do Apache
-#    [ ] testar abrir um .php colocado à mão na pasta (deve dar 403)
+# #ToDo
+#    [ ] testar abrir um .php colocado à mão na pasta pelo Apache/XAMPP (deve dar 403)
+
+# Desliga a listagem de arquivos do diretório
+Options -Indexes
+
+# Bloqueia por padrão o acesso a qualquer arquivo desta pasta
+Require all denied
+
+# Permite acesso apenas às extensões de imagem aceitas pelo sistema
+<FilesMatch "\.(?i:jpe?g|png|webp)$">
+    Require all granted
+</FilesMatch>
+
+# Bloqueia explicitamente scripts (inclusive extensão dupla, ex.: foto.php.jpg)
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|cgi|sh)(\.|$)">
+    Require all denied
+</FilesMatch>
