@@ -89,3 +89,19 @@ SELECT ci.id_campanha,ci.id_item,i.nome_item,i.unidade_medida,ci.meta_item,
 FROM tb_campanha_itens ci JOIN tb_itens i ON i.id_item=ci.id_item
 LEFT JOIN tb_doacoes d ON d.id_campanha=ci.id_campanha AND d.id_item=ci.id_item
 GROUP BY ci.id_campanha,ci.id_item,i.nome_item,i.unidade_medida,ci.meta_item;
+
+-- Cadastro inicial do administrador
+INSERT INTO tb_usuarios (
+    nome_usuario,
+    email_usuario,
+    senha_hash,
+    perfil_usuario
+)
+VALUES (
+    'Administrador',
+    'admin@doatec.local',
+    '$2y$12$M4IEdPxgICK/Hlzyq8yV/ew3AmOt3rYMCWx8FyhiHustCNsGT0Sgu',
+    'ADMIN'
+);
+
+select * from tb_usuarios;
