@@ -1,42 +1,98 @@
 <?php
 /*
  * DoaTEC — organizador/relatorio.php
- * Dono: Pessoa 4 · Tipo: página (relatório ordenável)
+ * Dono: Rhyan (Pessoa 4) · Tipo: página de relatório ordenável
  * Acesso: ORGANIZADOR, ADMIN
  *
- * 1) PROMPT PARA IA
- *    VISUAL (paleta do Figma, igual para todo o grupo): cores e fonte vêm
- *    SÓ de assets/css/style.css. Nunca escreva cor nas páginas (nada de
- *    hex, rgb ou style="color:..."). Use: btn-primary (verde #1B4A40),
- *    btn-outline-primary, bg-primary, text-primary, .rotulo (laranja forte
- *    #D9772B, caixa alta), .text-destaque (laranja #F2A469), .painel-verde,
- *    .titulo-grande, .card (branco) e as funções de includes/componentes.php.
- *    Fundo creme #F5F3EE, texto #1F2B28, texto suave text-secondary
- *    (#5E6B66), fonte DM Sans. Se faltar alguma classe, peça à Pessoa 3.
- *    Regras do DoaTEC: PHP procedural; página só com HTML e pequenos
- *    trechos PHP; todo texto com e(); Bootstrap 5 e as funções de
- *    includes/componentes.php.
+ * Exibe a arrecadação por item usando exclusivamente total_por_item(),
+ * garantindo números idênticos aos do painel principal.
  *
- *    Escreva organizador/relatorio.php:
- *    require __DIR__ . '/../includes/iniciar.php';
- *    exigir_perfil('ORGANIZADOR', 'ADMIN');
- *    $ordem = $_GET['ordem'] ?? 'nome';
- *    $itens = total_por_item($campanha['id_campanha'], $ordem);
- *    header.php, título "Relatório de arrecadação — {campanha}", dois
- *    link_ordenar: "Por nome" (nome) e "O que mais falta" (falta). Tabela:
- *    item, meta, recebido, a caminho, falta e barra_progresso(). Botão
- *    "Imprimir" (onclick="window.print()") e botao_link('Voltar',
- *    'index.php'). footer.php. Não some nada aqui.
- *
- * 2) CONTEXTO
- *    Atende ao requisito de relatório ordenável. Usa a mesma função das
- *    Homes, então no teste dos cobertores mostra 14 recebidos e 36
- *    faltando, igual ao painel do doador. "A caminho" são promessas: não
- *    entram no recebido.
- *
- * 3) #ToDo
- *    [ ] ordenação por nome e por falta
- *    [ ] tabela com barra de progresso
- *    [ ] conferir que bate com o painel do doador
- *    [ ] print para o manual
+ * #ToDo
+ *    [ ] conferir que o relatório bate com o painel do doador no teste dos cobertores
+ *    [ ] tirar o print desta tela para o manual
  */
+
+require __DIR__ . '/../includes/iniciar.php';
+exigir_perfil('ORGANIZADOR', 'ADMIN');
+
+$id_campanha = (int) ($_GET['id_campanha'] ?? 0);
+if ($id_campanha > 0 && function_exists('repo_campanha_por_id')) {
+    $campanha = repo_campanha_por_id($id_campanha);
+} else {
+    $campanha = function_exists('campanha_atual') ? campanha_atual() : null;
+}
+
+$ordem = $_GET['ordem'] ?? 'nome';
+if (!is_string($ordem) || !in_array($ordem, ['nome', 'falta'], true)) {
+    $ordem = 'nome';
+}
+
+$itens = $campanha ? total_por_item($campanha['id_campanha'], $ordem) : [];
+
+$titulo_pagina = $campanha
+    ? 'Relatório de arrecadação — ' . $campanha['titulo_campanha']
+    : 'Relatório de arrecadação';
+
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="pagina-cabecalho">
+    <p class="rotulo">Relatório</p>
+    <h1><?= e($titulo_pagina) ?></h1>
+    <p class="texto-suave">Somente doações confirmadas entram em recebido; itens a caminho ainda aguardam entrega.</p>
+    <div class="acoes mt-3 d-print-none">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir</button>
+        <?= botao_link('Voltar', 'index.php', 'outline-primary') ?>
+    </div>
+</div>
+
+<?php if (!$campanha): ?>
+    <?= aviso_vazio('Nenhuma campanha encontrada no momento.') ?>
+<?php else: ?>
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="card-titulo mb-0">Situação por item</h2>
+                <div class="acoes d-print-none">
+                    <span class="texto-suave small">Ordenar:</span>
+                    <?= link_ordenar('Por nome', 'nome', $ordem) ?>
+                    <span class="texto-suave">|</span>
+                    <?= link_ordenar('O que mais falta', 'falta', $ordem) ?>
+                </div>
+            </div>
+
+            <?php if (!$itens): ?>
+                <?= aviso_vazio('Nenhum item cadastrado nesta campanha.') ?>
+            <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table tabela-doatec">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Meta</th>
+                                <th>Recebido</th>
+                                <th>A caminho</th>
+                                <th>Falta</th>
+                                <th class="w-25">Progresso</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($itens as $item): ?>
+                                <tr>
+                                    <td><?= e($item['nome_item']) ?></td>
+                                    <td><?= numero($item['meta_item']) ?></td>
+                                    <td><?= numero($item['qtd_arrecadada']) ?></td>
+                                    <td><?= numero($item['qtd_a_caminho']) ?></td>
+                                    <td><?= numero($item['qtd_faltante']) ?></td>
+                                    <td><?= barra_progresso($item['qtd_arrecadada'], $item['meta_item']) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+<?php endif; ?>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>
