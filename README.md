@@ -76,7 +76,7 @@ Cada pessoa mexe **só na sua pasta**. Todo arquivo já vem com três partes nos
 | `processar_admin.php` | Recebe todos os formulários da pasta |
 | `funcoes.php` / `repository.php` | Regras / SQL |
 
-**Entrega para os outros:** `campanha_atual()` e `campanha_aberta()`.
+**Entrega para os outros:** `campanha_atual()` e `pontos_da_campanha()`.
 **Também cuida de:** o diagrama do banco (brModelo) e o relatório da entrega.
 **Pronto quando:** o script roda num banco vazio, o admin cadastra tudo pela tela e campanha pausada bloqueia novas doações.
 

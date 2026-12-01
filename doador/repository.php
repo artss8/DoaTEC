@@ -1,45 +1,112 @@
 <?php
 /*
  * DoaTEC — doador/repository.php
- * Dono: Pessoa 3 · Tipo: consultas SQL (só SQL, sem regra)
+ * Dono: Arthur · Tipo: consultas SQL (só SQL, sem regra)
  *
- * 1) PROMPT PARA IA
- *    VISUAL (paleta do Figma, igual para todo o grupo): cores e fonte vêm
- *    SÓ de assets/css/style.css. Nunca escreva cor nas páginas (nada de
- *    hex, rgb ou style="color:..."). Use: btn-primary (verde #1B4A40),
- *    btn-outline-primary, bg-primary, text-primary, .rotulo (laranja forte
- *    #D9772B, caixa alta), .text-destaque (laranja #F2A469), .painel-verde,
- *    .titulo-grande, .card (branco) e as funções de includes/componentes.php.
- *    Fundo creme #F5F3EE, texto #1F2B28, texto suave text-secondary
- *    (#5E6B66), fonte DM Sans. Se faltar alguma classe, peça à Pessoa 3.
- *    Regras do DoaTEC: PHP procedural (sem classe, objeto ou PDO); banco
- *    MariaDB com mysqli procedural e prepared statement; SQL só em
- *    repository.php, regra só em funcoes.php. Conexão: db(). Toda função
- *    começa com repo_ (os nomes não podem se repetir entre pastas).
+ * Pronto. Mesmo padrão de prepared statement das aulas:
+ * mysqli_stmt_init + mysqli_stmt_prepare + bind_param + execute.
  *
- *    Tabela (confira no database/doatec.sql):
- *    tb_doacoes(id_doacao, id_usuario, id_item, qtd_prometida,
- *      qtd_recebida NULL, status_doacao ENUM('PENDENTE','RECEBIDA',
- *      'CANCELADA'), dt_intencao, dt_recebimento NULL, id_recebedor NULL,
- *      dt_cancelamento NULL)
- *    Leitura: tb_itens(id_item, id_campanha, nome_item).
+ *    repo_doador_item_da_campanha($id_campanha, $id_item)   item ou null
+ *    repo_doador_ponto_da_campanha($id_campanha, $id_ponto) true/false
+ *    repo_doacao_inserir($id_usuario, $id_campanha, $id_item, $id_ponto, $qtd)
+ *    repo_doacao_cancelar($id_doacao, $id_usuario)          true se cancelou
+ *    repo_doacoes_do_usuario($id_usuario, $order_by)        lista
  *
- *    Escreva doador/repository.php com:
- *    - repo_doacao_inserir($id_usuario, $id_item, $qtd): status PENDENTE,
- *      dt_intencao NOW()
- *    - repo_doacao_cancelar($id_doacao, $id_usuario): UPDATE para
- *      CANCELADA com dt_cancelamento NOW() WHERE id_doacao = ? AND
- *      id_usuario = ? AND status_doacao = 'PENDENTE'. Devolve true se
- *      mysqli_stmt_affected_rows for 1.
- *    - repo_doacoes_do_usuario($id_usuario, $order_by): doações com o nome
- *      do item (JOIN tb_itens); $order_by já validado.
- *    Comente em português.
- *
- * 2) CONTEXTO
- *    O WHERE do cancelamento garante, no próprio banco, que só o dono
- *    cancela e só enquanto está pendente.
- *
- * 3) #ToDo
- *    [ ] conferir nomes quando o doatec.sql existir
- *    [ ] inserir, cancelar, listar do usuário
+ * Tabela principal: tb_doacoes. As FKs dela exigem que o item esteja em
+ * tb_campanha_itens e o ponto em tb_campanha_pontos (da mesma campanha).
  */
+
+// Busca um item que faz parte da campanha. Devolve o array ou null.
+function repo_doador_item_da_campanha($id_campanha, $id_item)
+{
+    $sql = "SELECT i.id_item, i.nome_item, i.unidade_medida
+            FROM tb_campanha_itens ci
+            JOIN tb_itens i ON i.id_item = ci.id_item
+            WHERE ci.id_campanha = ? AND ci.id_item = ?";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'ii', $id_campanha, $id_item);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+    $linha = mysqli_fetch_assoc($resultado);
+    mysqli_stmt_close($stmt);
+
+    if (!$linha) {
+        return null;
+    }
+    return $linha;
+}
+
+// Confere se o ponto de entrega está ligado à campanha.
+function repo_doador_ponto_da_campanha($id_campanha, $id_ponto)
+{
+    $sql = "SELECT id_ponto
+            FROM tb_campanha_pontos
+            WHERE id_campanha = ? AND id_ponto = ?";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'ii', $id_campanha, $id_ponto);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+    $linha = mysqli_fetch_assoc($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $linha ? true : false;
+}
+
+// Grava a intenção de doação. Status (PENDENTE) e data ficam com o DEFAULT
+// do banco.
+function repo_doacao_inserir($id_usuario, $id_campanha, $id_item, $id_ponto, $qtd)
+{
+    $sql = "INSERT INTO tb_doacoes (id_usuario, id_campanha, id_item, id_ponto, qtd_prometida)
+            VALUES (?, ?, ?, ?, ?)";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'iiiii', $id_usuario, $id_campanha, $id_item, $id_ponto, $qtd);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+}
+
+// Cancela a doação. O WHERE garante no próprio banco que só o dono cancela
+// e só enquanto está PENDENTE. NOW() do banco respeita o CHECK
+// (dt_cancelamento >= dt_intencao). Devolve true se cancelou.
+function repo_doacao_cancelar($id_doacao, $id_usuario)
+{
+    $sql = "UPDATE tb_doacoes
+            SET status_doacao = 'CANCELADA', dt_cancelamento = NOW()
+            WHERE id_doacao = ? AND id_usuario = ? AND status_doacao = 'PENDENTE'";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'ii', $id_doacao, $id_usuario);
+    mysqli_stmt_execute($stmt);
+    $mudou = mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
+
+    return $mudou === 1;
+}
+
+// Doações de um usuário, com o nome do item.
+// $order_by chega já validado por lista branca em funcoes.php.
+function repo_doacoes_do_usuario($id_usuario, $order_by)
+{
+    $sql = "SELECT d.id_doacao, i.nome_item, i.unidade_medida, d.qtd_prometida,
+                   d.status_doacao, d.dt_intencao
+            FROM tb_doacoes d
+            JOIN tb_itens i ON i.id_item = d.id_item
+            WHERE d.id_usuario = ?
+            ORDER BY {$order_by}";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'i', $id_usuario);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+    $linhas = mysqli_fetch_all($resultado, MYSQLI_ASSOC);
+    mysqli_stmt_close($stmt);
+
+    return $linhas;
+}

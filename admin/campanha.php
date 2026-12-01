@@ -1,7 +1,7 @@
 <?php
 /*
  * DoaTEC — admin/campanha.php
- * Dono: Pessoa 2 · Tipo: página (nova campanha / editar) · Acesso: ADMIN
+ * Dono: Pessoa 2 (Riva) · Tipo: página (nova campanha / editar) · Acesso: ADMIN
  *
  * 1) PROMPT PARA IA
  *    VISUAL (paleta do Figma, igual para todo o grupo): cores e fonte vêm
@@ -14,22 +14,32 @@
  *    (#5E6B66), fonte DM Sans. Se faltar alguma classe, peça à Pessoa 3.
  *    Regras do DoaTEC: PHP procedural; página só com HTML e pequenos
  *    trechos PHP; todo texto com e() (inclusive nos value); Bootstrap 5.
+ *    Modelo de página pronta: doador/doar.php e usuarios/cadastro.php.
  *
  *    Escreva admin/campanha.php:
  *    require __DIR__ . '/../includes/iniciar.php'; exigir_perfil('ADMIN');
  *    Se vier ?id=, carregue a campanha com repo_campanha_por_id((int)$id)
- *    para editar. header.php, título "Nova campanha" ou "Editar campanha",
- *    formulário POST para processar_admin.php com hidden
- *    acao=salvar_campanha e id_campanha, título (maxlength 120),
- *    descrição (textarea), local de entrega, horário de entrega (ex.: "Seg
- *    a sex, 8h às 17h"), data de início e data de fim (opcional), botão
- *    Salvar e botao_link('Cancelar', 'index.php'). footer.php.
+ *    e o ponto dela com pontos_da_campanha() para editar. $pontos =
+ *    listar_pontos(). header.php, título "Nova campanha" ou "Editar
+ *    campanha", formulário POST para admin/processar_admin.php com hidden
+ *    acao=salvar_campanha e id_campanha, e os campos:
+ *    - título (maxlength 120, required) e descrição (textarea)
+ *    - data de início (type=date, required) e data de fim (opcional)
+ *    - ponto de entrega: <select name="id_ponto"> com $pontos (se a lista
+ *      vier vazia, mostre aviso_vazio('Cadastre um ponto de entrega no
+ *      DoaTEC.sql.')). Na edição o ponto não muda: mostre só o nome dele
+ *      como texto e mande o id_ponto num hidden.
+ *    - horário de entrega (maxlength 150, ex.: "Seg a sex, das 9h às 17h")
+ *      e instruções (textarea, opcional)
+ *    Botão Salvar e botao_link('Cancelar', 'index.php'). footer.php.
  *
  * 2) CONTEXTO
  *    A campanha nasce aqui, pela interface (o enunciado exige). A imagem é
- *    cuidada pelo organizador, no painel dele.
+ *    cuidada pelo organizador, no painel dele. Os pontos de entrega em si
+ *    vêm do DoaTEC.sql; aqui só se escolhe qual vale e o horário.
  *
  * 3) #ToDo
  *    [ ] modo novo e modo editar
+ *    [ ] select de ponto + horário
  *    [ ] print para o manual
  */

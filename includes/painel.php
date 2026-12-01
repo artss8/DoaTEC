@@ -1,7 +1,7 @@
 <?php
 /*
  * DoaTEC — includes/painel.php
- * Dono: Arthur (visual) · FRONT PRONTO · incluído só pelo index.php
+ * Dono: Arthur (visual) · PRONTO · incluído só pelo index.php
  *
  * PAINEL ÚNICO (igual ao Figma). A mesma tela para todo mundo; o que muda
  * é o perfil:
@@ -17,57 +17,27 @@
  *      ADMIN       -> admin/secao_painel.php        (Riva)
  *                     + organizador/secao_painel.php
  *
- * #ToDo (back)
- *    [ ] quando campanha_atual(), pontos_da_campanha() e total_por_item()
- *        existirem, apagar os blocos TEMPORÁRIOS abaixo
+ * Sem campanha no banco, o admin ainda vê os botões "Nova campanha" e
+ * "Usuários e perfis" (senão ele nunca conseguiria criar a primeira).
  */
 
 $perfil = usuario_logado()['perfil_usuario'] ?? null;
 
 // ---------------------------------------------------------------------------
-// DADOS DA CAMPANHA
-// Se a função do back já existe, usa ela. Senão, usa os dados TEMPORÁRIOS
-// do protótipo do Figma (só para montar o front).
-// Regra: se a campanha é temporária, pontos e itens também são temporários
-// (assim nunca aparece título de mentira com itens do banco).
+// DADOS DA CAMPANHA (do banco)
+// campanha_atual() e pontos_da_campanha() são da pasta admin (Riva);
+// total_por_item() é da pasta organizador (Rhyan). Enquanto uma função não
+// existir, o painel mostra "Nenhuma campanha no momento." em vez de quebrar.
 // ---------------------------------------------------------------------------
-$temporario = !function_exists('campanha_atual');
-
-if (!$temporario) {
-    $campanha = campanha_atual();
-} else {
-    // TEMPORÁRIO (front)
-    $campanha = [
-        'id_campanha'        => 1,
-        'titulo_campanha'    => 'Arrecadação de Leite',
-        'descricao_campanha' => 'Doe leite e ajude a fortalecer a alimentação de famílias atendidas por instituições de Araraquara.',
-        'img_campanha'       => null,
-        'status_campanha'    => 'ATIVA',
-    ];
-}
+$campanha = function_exists('campanha_atual') ? campanha_atual() : null;
 
 $pontos = [];
 $itens  = [];
 if ($campanha) {
-    if (!$temporario && function_exists('pontos_da_campanha')) {
+    if (function_exists('pontos_da_campanha')) {
         $pontos = pontos_da_campanha($campanha['id_campanha']);
-    } elseif ($temporario) {
-        // TEMPORÁRIO (front)
-        $pontos = [
-            ['nome_ponto' => 'Recepção da Fatec Araraquara', 'horario_entrega' => 'das 9h às 17h'],
-        ];
     }
-
-    if (!$temporario && function_exists('total_por_item')) {
-        $itens = total_por_item($campanha['id_campanha'], 'nome');
-    } elseif ($temporario) {
-        // TEMPORÁRIO (front)
-        $itens = [
-            ['id_item' => 1, 'nome_item' => 'Leite integral',    'unidade_medida' => 'litros', 'meta_item' => 150, 'qtd_arrecadada' => 84, 'qtd_faltante' => 66],
-            ['id_item' => 2, 'nome_item' => 'Leite sem lactose', 'unidade_medida' => 'litros', 'meta_item' => 60,  'qtd_arrecadada' => 26, 'qtd_faltante' => 34],
-            ['id_item' => 3, 'nome_item' => 'Leite em pó',       'unidade_medida' => 'latas',  'meta_item' => 40,  'qtd_arrecadada' => 18, 'qtd_faltante' => 22],
-        ];
-    }
+    $itens = total_por_item($campanha['id_campanha'], 'nome');
 }
 
 // Textos do status da campanha (o badge do Figma é "Campanha ativa")
@@ -76,6 +46,12 @@ $status_texto = ['ATIVA' => 'Campanha ativa', 'PAUSADA' => 'Campanha pausada', '
 
 <?php if (!$campanha): ?>
     <?= aviso_vazio('Nenhuma campanha no momento.') ?>
+    <?php if ($perfil === 'ADMIN'): ?>
+        <div class="acoes mt-3">
+            <?= botao_link('Nova campanha', 'admin/campanha.php') ?>
+            <?= botao_link('Usuários e perfis', 'usuarios/perfis.php', 'outline-primary') ?>
+        </div>
+    <?php endif; ?>
 <?php else: ?>
 
     <!-- 1. HERO DA CAMPANHA -->

@@ -13,6 +13,7 @@
  *    mensagem($texto, $tipo)     guarda um aviso para a próxima página
  *    mostrar_mensagens()         imprime os avisos (o header.php já chama)
  *    ir_para('pasta/pagina.php') redireciona e encerra
+ *    post_texto('campo')         lê um campo de texto do $_POST com segurança
  *
  * #ToDo
  *    [ ] perguntar ao professor se o e-mail como salt atende ao enunciado
@@ -101,6 +102,16 @@ function mostrar_mensagens()
             . '</div>';
     }
     unset($_SESSION['mensagens']);
+}
+
+// Lê um campo de texto do formulário. Se não veio, ou veio como lista
+// (ex.: email[] mandado pelo DevTools), devolve '' em vez de dar erro.
+function post_texto($campo)
+{
+    if (isset($_POST[$campo]) && is_string($_POST[$campo])) {
+        return $_POST[$campo];
+    }
+    return '';
 }
 
 // Caminho sempre a partir da raiz do projeto: ir_para('index.php');

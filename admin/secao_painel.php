@@ -1,7 +1,7 @@
 <?php
 /*
  * DoaTEC — admin/secao_painel.php
- * Dono: Pessoa 2 · Tipo: seção do painel (incluída por includes/painel.php)
+ * Dono: Pessoa 2 (Riva) · Tipo: seção do painel (incluída por includes/painel.php)
  * Aparece para: ADMIN
  *
  * 1) PROMPT PARA IA
@@ -16,23 +16,28 @@
  *    Regras do DoaTEC: PHP procedural; este arquivo só tem HTML e pequenos
  *    trechos PHP; todo texto com e(); Bootstrap 5 e as funções de
  *    includes/componentes.php. NÃO inclua header, footer nem iniciar: o
- *    painel já fez isso.
+ *    painel já fez isso. Modelo pronto: doador/secao_painel.php.
  *
- *    Escreva admin/secao_painel.php. Primeira linha:
- *        defined('BASE_URL') or exit;   (bloqueia abrir pela URL)
- *    Um card "Campanhas" com a tabela de listar_campanhas($_GET['ordem'] ??
- *    'inicio'): títulos com link_ordenar (titulo, inicio, status), título,
- *    período, badge_status() e, por linha: botao_link('Editar',
- *    'admin/campanha.php?id=' . id), botao_link('Itens e metas',
- *    'admin/itens.php?id_campanha=' . id) e botao_acao('Pausar' ou
- *    'Reabrir', 'admin/processar_admin.php', ['acao' => 'status',
- *    'id_campanha' => id, 'status' => 'PAUSADA' ou 'ATIVA'], 'warning').
+ *    Escreva admin/secao_painel.php. Primeiras linhas:
+ *        if (!defined('BASE_URL')) { exit; }   (bloqueia abrir pela URL)
+ *    <section class="secao"> com <p class="rotulo">Administração</p>,
+ *    <h2 class="titulo-secao">Campanhas</h2> e um card com a tabela de
+ *    listar_campanhas($_GET['ordem'] ?? 'inicio'): títulos com
+ *    link_ordenar (titulo, inicio, status), título, período, badge_status()
+ *    e, por linha: botao_link('Editar', 'admin/campanha.php?id=' . id),
+ *    botao_link('Itens e metas', 'admin/itens.php?id_campanha=' . id) e
+ *    botao_acao('Pausar' ou 'Reabrir', 'admin/processar_admin.php',
+ *    ['acao' => 'status', 'id_campanha' => id, 'status' => 'PAUSADA' ou
+ *    'ATIVA'], 'outline-primary').
+ *    No foreach use outro nome, ex.: foreach ($lista as $linha). NÃO use
+ *    $campanha, $itens, $pontos nem $perfil: o painel e a seção do
+ *    organizador (incluída logo depois) usam essas variáveis.
  *    Lista vazia: aviso_vazio('Nenhuma campanha cadastrada.').
  *
  * 2) CONTEXTO
- *    Os atalhos do admin (Nova campanha, Usuários e perfis, Relatório) já
- *    estão nos botões do painel único. Aqui fica a gestão das campanhas.
- *    Abaixo desta seção o admin também vê a do organizador.
+ *    Os botões Nova campanha e Usuários e perfis já aparecem no painel
+ *    (mesmo sem campanha). Aqui fica a gestão das campanhas. Abaixo desta
+ *    seção o admin também vê a do organizador.
  *
  * 3) #ToDo
  *    [ ] tabela de campanhas ordenável

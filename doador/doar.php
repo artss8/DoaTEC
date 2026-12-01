@@ -1,7 +1,7 @@
 <?php
 /*
  * DoaTEC — doador/doar.php
- * Dono: Arthur · FRONT PRONTO · Acesso: DOADOR
+ * Dono: Arthur · PRONTO · Acesso: DOADOR
  *
  * Tela "Doar <item>" do Figma. No protótipo ela é um modal; aqui é uma
  * página com um formulário comum (como nos exemplos de aula), desenhada para
@@ -10,37 +10,25 @@
  *
  * O formulário envia para doador/processar_doador.php (acao=registrar).
  *
- * #ToDo (back)
- *    [ ] trocar o bloco TEMPORÁRIO por campanha_atual(), total_por_item()
- *        e pontos_da_campanha()
- *    [ ] processar_doador.php (acao=registrar) gravar a intenção
+ * Dados do banco: campanha_atual() e pontos_da_campanha() (pasta admin) e
+ * total_por_item() (pasta organizador).
+ *
+ * O back (registrar_doacao) confere tudo de novo: campanha ATIVA, item e
+ * ponto da campanha e quantidade inteira de 1 a 10.000.
  */
 require __DIR__ . '/../includes/iniciar.php';
 exigir_perfil('DOADOR');
 
 $id_item = (int) ($_GET['id_item'] ?? 0); // (int) como visto em aula: evita texto na URL
 
-if (function_exists('total_por_item') && function_exists('campanha_atual') && function_exists('pontos_da_campanha')) {
-    $campanha = campanha_atual();
-    $itens    = $campanha ? total_por_item($campanha['id_campanha'], 'nome') : [];
-    $pontos   = $campanha ? pontos_da_campanha($campanha['id_campanha']) : [];
-} else {
-    // TEMPORÁRIO (front): mesmos dados do painel
-    $campanha = ['id_campanha' => 1, 'status_campanha' => 'ATIVA'];
-    $itens = [
-        ['id_item' => 1, 'nome_item' => 'Leite integral',    'unidade_medida' => 'litros'],
-        ['id_item' => 2, 'nome_item' => 'Leite sem lactose', 'unidade_medida' => 'litros'],
-        ['id_item' => 3, 'nome_item' => 'Leite em pó',       'unidade_medida' => 'latas'],
-    ];
-    $pontos = [
-        ['id_ponto' => 1, 'nome_ponto' => 'Recepção da Fatec Araraquara', 'horario_entrega' => 'das 9h às 17h'],
-    ];
-}
+// Enquanto a pasta admin não tiver campanha_atual(), não há campanha para doar
+$campanha = function_exists('campanha_atual') ? campanha_atual() : null;
+$itens    = $campanha ? total_por_item($campanha['id_campanha'], 'nome') : [];
+$pontos   = ($campanha && function_exists('pontos_da_campanha')) ? pontos_da_campanha($campanha['id_campanha']) : [];
 
 // Campanha pausada ou encerrada não recebe novas intenções
 if (!$campanha || $campanha['status_campanha'] !== 'ATIVA') {
-    mensagem('A arrecadação está pausada no momento.', 'warning');
-    ir_para('index.php');
+    doador_voltar_ao_painel('A arrecadação está pausada no momento.');
 }
 
 // Procura o item escolhido na lista
@@ -51,8 +39,12 @@ foreach ($itens as $i) {
     }
 }
 if ($item === null) {
-    mensagem('Escolha um item para doar.', 'warning');
-    ir_para('index.php');
+    doador_voltar_ao_painel('Escolha um item para doar.');
+}
+
+// Sem ponto de entrega cadastrado para a campanha não dá para registrar
+if (!$pontos) {
+    doador_voltar_ao_painel('Esta campanha ainda não tem ponto de entrega.');
 }
 
 $titulo_pagina = 'Doar ' . $item['nome_item'];
@@ -72,7 +64,7 @@ require __DIR__ . '/../includes/header.php';
 
         <label class="form-label" for="quantidade">Quantidade que pretende levar</label>
         <div class="input-group mb-3">
-            <input class="form-control" type="number" id="quantidade" name="quantidade" min="1" step="1" value="1" required>
+            <input class="form-control" type="number" id="quantidade" name="quantidade" min="1" max="10000" step="1" value="1" required>
             <span class="input-group-text"><?= e($item['unidade_medida']) ?></span>
         </div>
 

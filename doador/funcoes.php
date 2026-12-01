@@ -1,42 +1,87 @@
 <?php
 /*
  * DoaTEC — doador/funcoes.php
- * Dono: Pessoa 3 · Tipo: regras de negócio (sem SQL)
+ * Dono: Arthur · Tipo: regras de negócio (sem SQL)
  *
- * 1) PROMPT PARA IA
- *    VISUAL (paleta do Figma, igual para todo o grupo): cores e fonte vêm
- *    SÓ de assets/css/style.css. Nunca escreva cor nas páginas (nada de
- *    hex, rgb ou style="color:..."). Use: btn-primary (verde #1B4A40),
- *    btn-outline-primary, bg-primary, text-primary, .rotulo (laranja forte
- *    #D9772B, caixa alta), .text-destaque (laranja #F2A469), .painel-verde,
- *    .titulo-grande, .card (branco) e as funções de includes/componentes.php.
- *    Fundo creme #F5F3EE, texto #1F2B28, texto suave text-secondary
- *    (#5E6B66), fonte DM Sans. Se faltar alguma classe, peça à Pessoa 3.
- *    Regras do DoaTEC: PHP procedural (sem classe, objeto ou PDO); aqui
- *    NÃO tem SQL: use as funções repo_ de doador/repository.php, e
- *    repo_item_por_id() e campanha_aberta() da pasta admin. Cada função
- *    devolve 'ok' ou uma mensagem de erro.
+ * Pronto. Usa as funções repo_ de doador/repository.php e campanha_atual()
+ * da pasta admin. Cada função de ação devolve 'ok' ou uma mensagem de erro.
  *
- *    Escreva doador/funcoes.php com:
- *    - registrar_doacao($id_usuario, $id_item, $qtd): qtd inteira >= 1;
- *      o item precisa existir; campanha_aberta(id_campanha do item)
- *      precisa ser verdadeiro, senão "A arrecadação está pausada.". Só
- *      então repo_doacao_inserir().
- *    - cancelar_doacao($id_doacao, $id_usuario): chama
- *      repo_doacao_cancelar(); se não mudou nada, "Só é possível cancelar
- *      suas doações ainda pendentes."
- *    - minhas_doacoes($id_usuario, $ordem): ordem só 'data' (padrão, mais
- *      recentes primeiro), 'item' ou 'status' (lista branca).
- *    Comente em português.
+ *    registrar_doacao($id_usuario, $id_item, $id_ponto, $qtd)
+ *    cancelar_doacao($id_doacao, $id_usuario)
+ *    minhas_doacoes($id_usuario, $ordem)   ordem: 'data', 'item' ou 'status'
+ *    doador_voltar_ao_painel($texto)       usada pelo doar.php
  *
- * 2) CONTEXTO
- *    Registrar uma doação NÃO muda o total: só conta o que o organizador
- *    confirmar. Campanha pausada bloqueia aqui, então mesmo um POST
- *    enviado pelo DevTools é recusado.
+ * Registrar uma doação NÃO muda o total: só conta o que o organizador
+ * confirmar. Campanha pausada bloqueia aqui, então mesmo um POST enviado
+ * pelo DevTools é recusado.
  *
- * 3) #ToDo
- *    [ ] registrar_doacao com as validações
- *    [ ] cancelar_doacao
- *    [ ] minhas_doacoes com lista branca
- *    [ ] testar com a campanha pausada
+ * #ToDo
+ *    [ ] testar com a campanha pausada (quando a pasta admin estiver pronta)
  */
+
+// Registra a intenção de doação na campanha atual.
+// Confere tudo ANTES do INSERT: se o banco recusar (FK ou CHECK), a página
+// quebra com erro fatal.
+function registrar_doacao($id_usuario, $id_item, $id_ponto, $qtd)
+{
+    // Quantidade inteira de 1 a 10.000 (texto, 2.5 ou -3 são recusados).
+    // O teto evita um número gigante que a coluna DECIMAL não comporta.
+    // ltrim tira zeros à esquerda: o filter_var recusaria "05".
+    $qtd = ltrim(trim($qtd), '0');
+    $qtd = filter_var($qtd, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10000]]);
+    if ($qtd === false) {
+        return 'Informe uma quantidade inteira entre 1 e 10.000.';
+    }
+
+    // campanha_atual() é da pasta admin; enquanto não existir, não há campanha
+    $campanha = function_exists('campanha_atual') ? campanha_atual() : null;
+    if (!$campanha || $campanha['status_campanha'] !== 'ATIVA') {
+        return 'A arrecadação está pausada no momento.';
+    }
+    $id_campanha = (int) $campanha['id_campanha'];
+
+    if (repo_doador_item_da_campanha($id_campanha, $id_item) === null) {
+        return 'Este item não faz parte da campanha.';
+    }
+    if (!repo_doador_ponto_da_campanha($id_campanha, $id_ponto)) {
+        return 'Escolha um ponto de entrega da campanha.';
+    }
+
+    repo_doacao_inserir($id_usuario, $id_campanha, $id_item, $id_ponto, $qtd);
+    return 'ok';
+}
+
+// Cancela uma doação do próprio usuário que ainda esteja pendente.
+function cancelar_doacao($id_doacao, $id_usuario)
+{
+    if (!repo_doacao_cancelar($id_doacao, $id_usuario)) {
+        return 'Só é possível cancelar suas doações ainda pendentes.';
+    }
+    return 'ok';
+}
+
+// Usada pelo doar.php quando não dá para mostrar o formulário. Se já veio um
+// aviso do processar_doador.php, não repete outro parecido.
+function doador_voltar_ao_painel($texto)
+{
+    if (empty($_SESSION['mensagens'])) {
+        mensagem($texto, 'warning');
+    }
+    ir_para('index.php');
+}
+
+// Lista as doações do usuário. A ordem só aceita valores da lista branca,
+// porque o ORDER BY não pode ir como "?" no prepared statement.
+function minhas_doacoes($id_usuario, $ordem = 'data')
+{
+    $ordens = [
+        'data'   => 'd.dt_intencao DESC, d.id_doacao DESC',
+        'item'   => 'i.nome_item ASC, d.dt_intencao DESC',
+        'status' => 'd.status_doacao ASC, d.dt_intencao DESC',
+    ];
+
+    if (!isset($ordens[$ordem])) {
+        $ordem = 'data';
+    }
+    return repo_doacoes_do_usuario($id_usuario, $ordens[$ordem]);
+}

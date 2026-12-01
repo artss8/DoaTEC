@@ -1,32 +1,20 @@
 <?php
 /*
  * DoaTEC — doador/secao_painel.php
- * Dono: Arthur · FRONT PRONTO · incluído por includes/painel.php
+ * Dono: Arthur · PRONTO · incluído por includes/painel.php
  * Aparece para: DOADOR
  *
  * Faixa "Seu histórico / Minhas doações" do Figma: tabela com as doações do
- * usuário logado e o link "Cancelar intenção" nas que ainda estão pendentes.
- *
- * #ToDo (back)
- *    [ ] escrever minhas_doacoes() em doador/funcoes.php e apagar o bloco
- *        TEMPORÁRIO abaixo
- *    [ ] "Cancelar intenção" passa a funcionar quando o
- *        processar_doador.php (acao=cancelar) estiver pronto
+ * usuário logado e o link "Cancelar intenção" nas que ainda estão pendentes
+ * (envia acao=cancelar para doador/processar_doador.php).
  */
 
 if (!defined('BASE_URL')) {
     exit; // não deixa abrir este arquivo direto pela URL
 }
 
-if (function_exists('minhas_doacoes')) {
-    $doacoes = minhas_doacoes(usuario_id(), 'data');
-} else {
-    // TEMPORÁRIO (front): dados do protótipo do Figma
-    $doacoes = [
-        ['id_doacao' => 2, 'nome_item' => 'Leite sem lactose', 'unidade_medida' => 'litros', 'qtd_prometida' => 2, 'status_doacao' => 'PENDENTE'],
-        ['id_doacao' => 1, 'nome_item' => 'Leite integral',    'unidade_medida' => 'litros', 'qtd_prometida' => 4, 'status_doacao' => 'RECEBIDA'],
-    ];
-}
+// Mais recentes primeiro
+$doacoes = minhas_doacoes(usuario_id(), 'data');
 ?>
 
 <section class="faixa-historico">
