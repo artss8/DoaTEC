@@ -1,3 +1,26 @@
+-- =====================================================================
+-- PASSO A PASSO (Riva) - este arquivo é o passo 1 da pasta admin.
+-- Ordem: 1 DoaTEC.sql > 2 admin/repository.php > 3 admin/funcoes.php
+-- > 4 processar_admin.php > 5 campanha.php > 6 itens.php > 7 secao_painel.php
+--
+-- [ ] 1. Hash do admin (lá embaixo): trocar o '$2y$12$...' (bcrypt, o
+--        login não aceita) pelo SHA-256 do sistema, que é o e-mail
+--        seguido da senha:
+--            SHA2(CONCAT('admin@doatec.local', 'A SENHA DO ADMIN'), 256)
+--        Sem aspas em volta do SHA2: ele entra direto no VALUES.
+--        É o mesmo cálculo do senha_hash() em includes/seguranca.php.
+-- [ ] 2. Ponto de entrega: logo depois do INSERT do admin, pelo menos 1
+--        INSERT INTO tb_pontos_entrega (nome_ponto, endereco_ponto)
+--        VALUES ('Fatec Araraquara', 'endereço completo');
+--        (decisão do grupo: ponto não tem tela, entra por aqui)
+-- [ ] 3. Apagar o "select * from tb_usuarios;" do final.
+-- [ ] 4. Reimportar no phpMyAdmin: apagar o banco doatec (Operações >
+--        Apagar o banco de dados) e importar este arquivo de novo.
+--        As contas criadas no site somem; é só cadastrar de novo.
+-- [ ] 5. Testar: entrar no site como admin@doatec.local com a senha do
+--        admin -> tem que aparecer o painel com "Nova campanha".
+-- [ ] 6. Apagar este bloco de comentário quando os 5 passos acima estiverem feitos.
+-- =====================================================================
 -- MySQL 8.0.16+; instalação limpa. Não executar sobre o esquema antigo.
 CREATE DATABASE IF NOT EXISTS doatec CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE doatec;

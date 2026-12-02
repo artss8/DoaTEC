@@ -56,10 +56,67 @@
  *    escolhe qual ponto vale para ela e qual o horário. Sem ponto ligado à
  *    campanha, ninguém consegue doar (o banco exige id_ponto).
  *
- * 3) #ToDo
- *    [ ] campanha_atual e pontos_da_campanha (avisar o Arthur e o Rhyan)
- *    [ ] listar_campanhas com lista branca e listar_pontos
- *    [ ] salvar_campanha com validação de datas e ponto
- *    [ ] mudar_status_campanha
- *    [ ] salvar_item_campanha e remover_item_campanha
+ * 3) PASSO A PASSO (o que fazer, exatamente, nesta ordem)
+ *    Ordem da pasta (Riva): 1 DoaTEC.sql > 2 repository.php > 3 funcoes.php
+ *    > 4 processar_admin.php > 5 campanha.php > 6 itens.php > 7 secao_painel.php
+ *    Marque [x] em cada passo quando terminar.
+ *    Este arquivo é o passo 3. Modelo pronto: doador/funcoes.php.
+ *
+ *    [ ] 1. campanha_atual() e pontos_da_campanha(): cada uma só faz
+ *           return repo_...(). Commit + push e avise o grupo NA HORA.
+ *           Os nomes e as chaves do array NÃO podem mudar.
+ *    [ ] 2. listar_campanhas($ordem): igual ao minhas_doacoes() do doador:
+ *               $ordens = ['titulo' => 'titulo_campanha ASC',
+ *                          'inicio' => 'dt_inicio DESC',
+ *                          'status' => 'status_campanha ASC'];
+ *               if (!is_string($ordem) || !isset($ordens[$ordem])) { $ordem = 'inicio'; }
+ *           O is_string é obrigatório: ?ordem[]=x na URL vira lista e o
+ *           isset quebra a página com erro fatal.
+ *    [ ] 3. listar_pontos(): return repo_pontos_ativos();
+ *    [ ] 4. salvar_campanha($dados, $id = null). As chaves de $dados são:
+ *           titulo, descricao, dt_inicio, dt_fim, id_ponto, horario_entrega,
+ *           instrucoes_entrega (o processar_admin.php monta assim).
+ *           Use trim() nos textos e mb_strlen() para contar (acento conta 1).
+ *           Confira nesta ordem, devolvendo a frase de erro na primeira falha:
+ *           a) editando ($id !== null) e repo_campanha_por_id($id) null ->
+ *              "Campanha não encontrada."
+ *           b) título vazio ou mais de 120 -> "Informe o título (até 120 caracteres)."
+ *           c) data de início: $p = explode('-', $data); precisa ter 3
+ *              partes e checkdate((int) $p[1], (int) $p[2], (int) $p[0])
+ *              -> senão "Data de início inválida." Se passou, remonte a
+ *              data no formato certo e use SÓ ela daqui em diante:
+ *                  $data = sprintf('%04d-%02d-%02d', $p[0], $p[1], $p[2]);
+ *              (sem isso, "2026-1-5" passa e a comparação do d) erra)
+ *           d) data de fim: vazia vira null; senão valida e remonta igual
+ *              e precisa ser >= início (com as duas remontadas, comparar
+ *              as strings funciona) -> "A data de fim não pode ser antes do início."
+ *           e) ponto: NOVA campanha -> o id_ponto precisa estar em
+ *              listar_pontos() (compare com (int) dos dois lados: o do
+ *              formulário chega como texto). EDITANDO -> ignore o id_ponto do formulário
+ *              e use o que a campanha já tem: pontos_da_campanha($id)[0]['id_ponto']
+ *              (se a lista vier vazia, aí sim valide o do formulário).
+ *              Isso impede ligar um segundo ponto à campanha.
+ *           f) horário vazio ou mais de 150 -> "Informe o horário de entrega."
+ *           Só então: sem $id -> $id = repo_campanha_inserir(...);
+ *           com $id -> repo_campanha_atualizar(...). Por fim
+ *           repo_campanha_ponto_salvar($id, $id_ponto, $horario, $instrucoes)
+ *           e return 'ok'.
+ *    [ ] 5. mudar_status_campanha($id, $status): in_array($status,
+ *           ['ATIVA', 'PAUSADA', 'ENCERRADA'], true) e a campanha precisa
+ *           existir; senão "Status inválido.". Depois repo_campanha_status.
+ *    [ ] 6. salvar_item_campanha($id_campanha, $nome, $unidade, $meta):
+ *           campanha existe; trim() no nome e na unidade; nome 1-80;
+ *           unidade 1-30 (mb_strlen); meta com
+ *           filter_var($meta, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100000]])
+ *           -> senão "Informe uma meta inteira entre 1 e 100.000." (sem
+ *           teto, um número gigante estoura a coluna DECIMAL).
+ *           $item = repo_item_por_nome($nome, $unidade);
+ *           $id_item = $item ? $item['id_item'] : repo_item_inserir($nome, $unidade);
+ *           repo_campanha_item_salvar($id_campanha, $id_item, $meta); 'ok'.
+ *    [ ] 7. remover_item_campanha($id_campanha, $id_item): se
+ *           repo_campanha_item_tem_doacoes() -> "Este item já tem doações
+ *           e não pode ser removido."; senão repo_campanha_item_remover() e 'ok'.
+ *
+ *    Pronto quando: tudo é conferido ANTES do INSERT/UPDATE/DELETE (o
+ *    banco recusa com erro fatal) e todo erro é uma frase para o usuário.
  */

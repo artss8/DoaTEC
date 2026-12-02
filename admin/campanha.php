@@ -38,8 +38,43 @@
  *    cuidada pelo organizador, no painel dele. Os pontos de entrega em si
  *    vêm do DoaTEC.sql; aqui só se escolhe qual vale e o horário.
  *
- * 3) #ToDo
- *    [ ] modo novo e modo editar
- *    [ ] select de ponto + horário
- *    [ ] print para o manual
+ * 3) PASSO A PASSO (o que fazer, exatamente, nesta ordem)
+ *    Ordem da pasta (Riva): 1 DoaTEC.sql > 2 repository.php > 3 funcoes.php
+ *    > 4 processar_admin.php > 5 campanha.php > 6 itens.php > 7 secao_painel.php
+ *    Marque [x] em cada passo quando terminar.
+ *    Este arquivo é o passo 5. Modelo pronto: doador/doar.php (lógica no
+ *    topo, depois header, HTML e footer).
+ *
+ *    [ ] 1. Topo (ANTES do header.php):
+ *               $id = (int) ($_GET['id'] ?? 0);
+ *               $campanha = null;
+ *               $ponto_atual = null;
+ *               if ($id > 0) {
+ *                   $campanha = repo_campanha_por_id($id);
+ *                   se null -> mensagem('Campanha não encontrada.', 'danger')
+ *                              e ir_para('index.php');
+ *                   $ponto_atual = pontos_da_campanha($id)[0] ?? null;
+ *               }
+ *               $pontos = listar_pontos();
+ *    [ ] 2. Título da página: $campanha ? 'Editar campanha' : 'Nova campanha'.
+ *    [ ] 3. Formulário com os campos do prompt. Na edição, os value vêm
+ *           preenchidos: e($campanha['titulo_campanha'] ?? ''), dt_inicio,
+ *           dt_fim, descricao_campanha; horário e instruções vêm de
+ *           $ponto_atual['horario_entrega'] e ['instrucoes_entrega'].
+ *           Hidden id_campanha = $id (0 quando é nova).
+ *           O name= de cada campo é EXATAMENTE: titulo, descricao,
+ *           dt_inicio, dt_fim, id_ponto, horario_entrega,
+ *           instrucoes_entrega (o processar_admin.php lê esses nomes).
+ *    [ ] 4. Ponto: nova -> <select name="id_ponto"> com $pontos (sem
+ *           pontos -> aviso_vazio do prompt). Editando com $ponto_atual ->
+ *           só o texto e($ponto_atual['nome_ponto']) + hidden id_ponto.
+ *    [ ] 5. Teste: logado como admin, clique "Nova campanha" no painel e
+ *           salve uma campanha -> o painel passa a mostrar a campanha.
+ *           Teste os erros: título vazio e data de fim antes do início.
+ *    [ ] 6. Teste a edição: abra admin/campanha.php?id=1, mude o horário
+ *           e salve -> o painel mostra o horário novo (e continua 1 ponto).
+ *    [ ] 7. Print da tela para o manual.
+ *
+ *    Pronto quando: cria e edita sem erro, e a campanha aparece no painel
+ *    de todo mundo.
  */

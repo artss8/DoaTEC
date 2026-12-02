@@ -36,7 +36,44 @@
  * 2) CONTEXTO
  *    Um processar para a pasta inteira, escolhendo pelo campo acao.
  *
- * 3) #ToDo
- *    [ ] switch com as 4 ações
- *    [ ] testar: organizador enviando este formulário recebe 403
+ * 3) PASSO A PASSO (o que fazer, exatamente, nesta ordem)
+ *    Ordem da pasta (Riva): 1 DoaTEC.sql > 2 repository.php > 3 funcoes.php
+ *    > 4 processar_admin.php > 5 campanha.php > 6 itens.php > 7 secao_painel.php
+ *    Marque [x] em cada passo quando terminar.
+ *    Este arquivo é o passo 4. Modelo pronto: doador/processar_doador.php
+ *    (copie a estrutura dele).
+ *
+ *    [ ] 1. require + exigir_perfil('ADMIN') + $acao = post_texto('acao');
+ *           e, ainda antes do switch, os ids que quase toda ação usa:
+ *               $id_campanha = (int) post_texto('id_campanha');
+ *               $id_item     = (int) post_texto('id_item');
+ *           Depois switch ($acao). Sem header, sem footer, sem HTML.
+ *    [ ] 2. Leia TODO campo com post_texto('campo'); ids com
+ *           (int) post_texto('campo'). Nunca $_POST direto: se vier uma
+ *           lista (titulo[]=x pelo DevTools) dá erro fatal.
+ *    [ ] 3. 'salvar_campanha':
+ *               $id = $id_campanha;
+ *               $dados = ['titulo' => post_texto('titulo'), ... as 7 chaves
+ *                         do passo 4 do admin/funcoes.php, cada uma lida
+ *                         com post_texto('mesmo nome da chave') ...];
+ *               $resultado = salvar_campanha($dados, $id > 0 ? $id : null);
+ *           'ok' -> mensagem('Campanha salva!') e ir_para('index.php').
+ *           Erro -> mensagem($resultado, 'danger') e
+ *           ir_para('admin/campanha.php' . ($id > 0 ? '?id=' . $id : '')).
+ *    [ ] 4. 'status': mudar_status_campanha($id_campanha, post_texto('status')).
+ *           'ok' -> "Arrecadação pausada." (PAUSADA), "Arrecadação reaberta."
+ *           (ATIVA) ou "Campanha encerrada." (ENCERRADA). Volta para index.php.
+ *    [ ] 5. 'salvar_item': salvar_item_campanha($id_campanha,
+ *           post_texto('nome_item'), post_texto('unidade_medida'),
+ *           post_texto('meta_item')) -> "Item salvo!".
+ *           'remover_item': remover_item_campanha($id_campanha, $id_item)
+ *           -> "Item removido.". Os dois voltam para
+ *           'admin/itens.php?id_campanha=' . $id_campanha (com o erro, se der).
+ *    [ ] 6. default: ir_para('index.php');
+ *    [ ] 7. Teste de permissão: logado como DOADOR, abra
+ *           http://localhost/DoaTEC/admin/processar_admin.php
+ *           -> tem que aparecer "Você não tem permissão" (403).
+ *
+ *    Pronto quando: as 4 ações funcionam, toda ação termina em ir_para()
+ *    e nenhum id vem da URL sem (int).
  */

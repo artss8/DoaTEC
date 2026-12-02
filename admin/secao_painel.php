@@ -39,8 +39,30 @@
  *    (mesmo sem campanha). Aqui fica a gestão das campanhas. Abaixo desta
  *    seção o admin também vê a do organizador.
  *
- * 3) #ToDo
- *    [ ] tabela de campanhas ordenável
- *    [ ] Editar, Itens e metas, Pausar/Reabrir
- *    [ ] print para o manual
+ * 3) PASSO A PASSO (o que fazer, exatamente, nesta ordem)
+ *    Ordem da pasta (Riva): 1 DoaTEC.sql > 2 repository.php > 3 funcoes.php
+ *    > 4 processar_admin.php > 5 campanha.php > 6 itens.php > 7 secao_painel.php
+ *    Marque [x] em cada passo quando terminar.
+ *    Este arquivo é o passo 7 (o último). Modelo pronto: doador/secao_painel.php.
+ *
+ *    [ ] 1. Primeira linha: if (!defined('BASE_URL')) { exit; }
+ *    [ ] 2. $ordem = $_GET['ordem'] ?? 'inicio';
+ *           $lista = listar_campanhas($ordem);
+ *           (o listar_campanhas já recusa valor fora da lista branca)
+ *    [ ] 3. Cabeçalho da tabela: link_ordenar('Título', 'titulo', $ordem),
+ *           link_ordenar('Período', 'inicio', $ordem),
+ *           link_ordenar('Situação', 'status', $ordem) e "Ações".
+ *    [ ] 4. foreach ($lista as $linha): título com e(); período com
+ *           date('d/m/Y', strtotime($linha['dt_inicio'])) e o fim (ou
+ *           "sem data de fim"); badge_status($linha['status_campanha']).
+ *    [ ] 5. Ações: Editar e Itens e metas sempre; botao_acao 'Pausar'
+ *           (status PAUSADA) se está ATIVA, 'Reabrir' (status ATIVA) se
+ *           está PAUSADA, nenhum se está ENCERRADA.
+ *    [ ] 6. Teste: clique nos 3 títulos e veja a ordem mudar; Pausar ->
+ *           o painel mostra "Campanha pausada" e o doador não consegue
+ *           doar; Reabrir -> volta ao normal.
+ *    [ ] 7. Print para o manual. Depois: brModelo e relatório (avise no
+ *           relatório que os pontos de entrega entram pelo DoaTEC.sql).
+ *
+ *    Pronto quando: a tabela ordena pelos 3 campos e os botões funcionam.
  */

@@ -77,9 +77,39 @@
  *    admin/funcoes.php. O banco recusa com erro fatal (UNIQUE, FK, CHECK),
  *    então o funcoes.php confere ANTES de chamar o INSERT/DELETE.
  *
- * 3) #ToDo
- *    [ ] funções de campanha (repo_campanha_atual e repo_campanha_por_id
- *        primeiro: elas destravam o painel, o doar e o relatório)
- *    [ ] funções de pontos
- *    [ ] funções de itens
+ * 3) PASSO A PASSO (o que fazer, exatamente, nesta ordem)
+ *    Ordem da pasta (Riva): 1 DoaTEC.sql > 2 repository.php > 3 funcoes.php
+ *    > 4 processar_admin.php > 5 campanha.php > 6 itens.php > 7 secao_painel.php
+ *    Marque [x] em cada passo quando terminar.
+ *    Este arquivo é o passo 2.
+ *
+ *    [ ] 1. Antes de começar: faça o passo 1 (topo do database/DoaTEC.sql)
+ *           e reimporte o banco.
+ *    [ ] 2. Escreva PRIMEIRO estas 3: repo_campanha_atual(),
+ *           repo_campanha_por_id() e repo_pontos_da_campanha().
+ *           Para copiar a estrutura: uma linha só -> repo_doador_item_da_campanha()
+ *           em doador/repository.php; lista -> repo_doacoes_do_usuario().
+ *    [ ] 3. Vá para o admin/funcoes.php e faça o passo 1 de lá
+ *           (campanha_atual e pontos_da_campanha). Commit + push e avise o
+ *           grupo: são elas que destravam o painel, o doar e o relatório.
+ *    [ ] 4. Volte aqui e escreva as outras 12, na ordem do prompt:
+ *           campanha (listar, inserir, atualizar, status), pontos (ativos,
+ *           ponto_salvar) e itens (as 6 de itens).
+ *    [ ] 5. Confira cada função:
+ *           - todo valor vai com ? + mysqli_stmt_bind_param;
+ *           - o ÚNICO valor colado no SQL é o $order_by de
+ *             repo_campanhas_listar (ele chega pronto da lista branca);
+ *           - tipos do bind: 'i' para id e meta, 's' para texto e data
+ *             ('AAAA-MM-DD'); $dt_fim = null com 's' grava NULL;
+ *           - os dois "inserir" devolvem mysqli_insert_id(db()); atualizar, status, salvar e remover
+ *             não devolvem nada.
+ *    [ ] 6. Teste rápido: abra http://localhost/DoaTEC/ logado como admin.
+ *           Sem campanha, tem que aparecer "Nenhuma campanha no momento."
+ *           (isso só testa o repo_campanha_atual). As outras 14 são testadas
+ *           de verdade nos passos 5 e 6 (campanha.php e itens.php): se lá
+ *           der "Unknown column" (nome de coluna diferente do DoaTEC.sql)
+ *           ou "Call to undefined function" (nome errado), volte aqui.
+ *
+ *    Pronto quando: as 15 funções do prompt existem com estes nomes exatos
+ *    e nenhuma monta SQL juntando texto vindo do formulário.
  */
