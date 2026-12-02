@@ -1,4 +1,4 @@
--- DoaTEC: banco de dados (Pedro Riva). MariaDB 10.4 (XAMPP) ou MySQL 8.0.16+, que já aplicam CHECK.
+-- DoaTEC: banco de dados MySQL (Pedro Riva).
 -- Instalação limpa: apaga o banco doatec se ele existir e cria tudo de novo.
 SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS doatec;

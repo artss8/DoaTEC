@@ -8,7 +8,7 @@ Quem doa vê o que falta, quanto já chegou e onde entregar.
 Quem organiza confirma o que realmente chegou ao ponto de coleta.
 
 ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
-![MariaDB](https://img.shields.io/badge/MariaDB-10.4-003545?logo=mariadb&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-banco%20de%20dados-4479A1?logo=mysql&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
 ![XAMPP](https://img.shields.io/badge/XAMPP-local-FB7A24?logo=xampp&logoColor=white)
 ![Fatec](https://img.shields.io/badge/Fatec-Araraquara-B20000)
@@ -58,7 +58,7 @@ O projeto foi desenvolvido para a **Curricularização da Extensão** do 4º sem
 ## Tecnologias
 
 - **PHP 8.2** procedural, sem orientação a objetos
-- **MariaDB 10.4 / MySQL 8** com `mysqli` e *prepared statements*
+- **MySQL** com `mysqli` e *prepared statements*
 - **Bootstrap 5** com a paleta do protótipo feito no Figma
 - **XAMPP** como ambiente local
 
