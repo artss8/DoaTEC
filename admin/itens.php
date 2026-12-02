@@ -68,3 +68,304 @@
  *
  *    Pronto quando: adiciona, muda a meta e remove (só sem doações).
  */
+/*
+ * DoaTEC — admin/itens.php
+ * Dono: Pessoa 2 (Riva)
+ *
+ * Página responsável pelo gerenciamento dos itens e metas
+ * de arrecadação de uma campanha.
+ */
+
+// ------------------------------------------------------------
+// 1. Inicialização e verificação de permissão
+// ------------------------------------------------------------
+
+require __DIR__ . '/../includes/iniciar.php';
+
+exigir_perfil('ADMIN');
+
+// Carrega o repositório e as funções de negócio.
+require_once __DIR__ . '/repository.php';
+require_once __DIR__ . '/funcoes.php';
+
+// ------------------------------------------------------------
+// 2. Recupera e valida a campanha
+// ------------------------------------------------------------
+
+$id_campanha = (int) ($_GET['id_campanha'] ?? 0);
+
+$campanha = null;
+$itens = [];
+
+if ($id_campanha > 0) {
+
+    // Busca a campanha pelo identificador.
+    $campanha = repo_campanha_por_id($id_campanha);
+}
+
+// Se a campanha não existir, retorna ao painel.
+if ($campanha === null) {
+
+    mensagem('Campanha não encontrada.', 'danger');
+    ir_para('index.php');
+}
+
+// Recupera os itens associados à campanha.
+$itens = repo_itens_da_campanha($id_campanha);
+
+// ------------------------------------------------------------
+// 3. Carrega o cabeçalho
+// ------------------------------------------------------------
+
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="container py-4">
+
+    <!-- Cabeçalho da página -->
+    <div class="mb-4">
+
+        <span class="rotulo">ADMINISTRAÇÃO</span>
+
+        <h1 class="titulo-grande">
+            Itens e metas
+        </h1>
+
+        <p class="text-secondary">
+            Gerencie os itens e as quantidades que sua campanha
+            pretende arrecadar.
+        </p>
+
+        <h5 class="mt-3">
+            Campanha: <?= e($campanha['titulo_campanha']) ?>
+        </h5>
+
+    </div>
+
+    <!-- -----------------------------------------------------
+         4. Tabela de itens cadastrados
+    ------------------------------------------------------ -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="h5 mb-3">
+                Itens cadastrados
+            </h2>
+
+            <?php if (empty($itens)): ?>
+
+                <?= aviso_vazio('Nenhum item nesta campanha.') ?>
+
+            <?php else: ?>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col">Unidade</th>
+                                <th scope="col">Meta</th>
+                                <th scope="col" class="text-end">
+                                    Ações
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <?php foreach ($itens as $linha): ?>
+
+                                <tr>
+
+                                    <td>
+                                        <?= e($linha['nome_item']) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= e($linha['unidade_medida']) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= numero($linha['meta_item']) ?>
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <?= botao_acao(
+                                            'Remover',
+                                            'admin/processar_admin.php',
+                                            [
+                                                'acao' => 'remover_item',
+                                                'id_campanha' => $id_campanha,
+                                                'id_item' => (int) $linha['id_item']
+                                            ],
+                                            'outline-danger',
+                                            'Remover este item da campanha?'
+                                        ) ?>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <?php endif; ?>
+
+        </div>
+
+    </div>
+
+    <!-- -----------------------------------------------------
+         5. Formulário para adicionar ou atualizar item
+    ------------------------------------------------------ -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h2 class="h5 mb-3">
+                Adicionar item à campanha
+            </h2>
+
+            <p class="text-secondary">
+                Informe o item, sua unidade de medida e a meta
+                desejada para esta campanha.
+            </p>
+
+            <form
+                action="processar_admin.php"
+                method="POST"
+            >
+
+                <!-- Identifica a ação e a campanha. -->
+                <input
+                    type="hidden"
+                    name="acao"
+                    value="salvar_item"
+                >
+
+                <input
+                    type="hidden"
+                    name="id_campanha"
+                    value="<?= e((string) $id_campanha) ?>"
+                >
+
+                <!-- Nome do item. -->
+                <div class="mb-3">
+
+                    <label
+                        for="nome_item"
+                        class="form-label"
+                    >
+                        Nome do item
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="nome_item"
+                        name="nome_item"
+                        maxlength="80"
+                        required
+                        placeholder="Ex.: Cobertor"
+                    >
+
+                </div>
+
+                <!-- Unidade de medida. -->
+                <div class="mb-3">
+
+                    <label
+                        for="unidade_medida"
+                        class="form-label"
+                    >
+                        Unidade de medida
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="unidade_medida"
+                        name="unidade_medida"
+                        maxlength="30"
+                        required
+                        placeholder="unidades"
+                        value="unidades"
+                    >
+
+                </div>
+
+                <!-- Meta de arrecadação. -->
+                <div class="mb-3">
+
+                    <label
+                        for="meta_item"
+                        class="form-label"
+                    >
+                        Meta de arrecadação
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="meta_item"
+                        name="meta_item"
+                        min="1"
+                        max="100000"
+                        step="1"
+                        required
+                        placeholder="Ex.: 50"
+                    >
+
+                    <div class="form-text">
+                        Informe uma quantidade inteira entre 1 e 100.000.
+                    </div>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Salvar item
+                    </button>
+
+                    <?= botao_link(
+                        'Voltar ao painel',
+                        'index.php',
+                        'outline-primary'
+                    ) ?>
+
+                </div>
+
+            </form>
+
+            <p class="text-secondary small mt-3 mb-0">
+                Para mudar a meta, salve o mesmo item com a meta nova.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<?php
+// ------------------------------------------------------------
+// 6. Carrega o rodapé
+// ------------------------------------------------------------
+
+require __DIR__ . '/../includes/footer.php';
+?>

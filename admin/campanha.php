@@ -78,3 +78,343 @@
  *    Pronto quando: cria e edita sem erro, e a campanha aparece no painel
  *    de todo mundo.
  */
+/*
+ * DoaTEC — admin/campanha.php
+ * Dono: Pessoa 2 (Riva)
+ *
+ * Página responsável por cadastrar e editar campanhas.
+ */
+
+// ------------------------------------------------------------
+// 1. Inicialização e verificação de permissão
+// ------------------------------------------------------------
+
+require __DIR__ . '/../includes/iniciar.php';
+
+exigir_perfil('ADMIN');
+
+// Carrega o repositório e as funções de negócio.
+require_once __DIR__ . '/repository.php';
+require_once __DIR__ . '/funcoes.php';
+
+// ------------------------------------------------------------
+// 2. Identifica se é uma campanha nova ou uma edição
+// ------------------------------------------------------------
+
+$id = (int) ($_GET['id'] ?? 0);
+
+$campanha = null;
+$ponto_atual = null;
+
+if ($id > 0) {
+
+    // Busca os dados da campanha.
+    $campanha = repo_campanha_por_id($id);
+
+    // Se não encontrar, retorna ao painel.
+    if ($campanha === null) {
+        mensagem('Campanha não encontrada.', 'danger');
+        ir_para('index.php');
+    }
+
+    // Recupera o ponto de entrega associado à campanha.
+    $ponto_atual = pontos_da_campanha($id)[0] ?? null;
+}
+
+// Recupera os pontos de entrega disponíveis.
+$pontos = listar_pontos();
+
+// Define o título da página.
+$titulo_pagina = $campanha
+    ? 'Editar campanha'
+    : 'Nova campanha';
+
+// Verifica se é necessário selecionar um ponto.
+$precisa_selecionar_ponto = $ponto_atual === null;
+
+// Verifica se não existem pontos disponíveis para seleção.
+$sem_pontos = $precisa_selecionar_ponto && empty($pontos);
+
+// ------------------------------------------------------------
+// 3. Carrega o cabeçalho
+// ------------------------------------------------------------
+
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+                <span class="rotulo">ADMINISTRAÇÃO</span>
+
+                <h1 class="titulo-grande">
+                    <?= e($titulo_pagina) ?>
+                </h1>
+
+                <p class="text-secondary">
+                    <?= $campanha
+                        ? 'Atualize as informações da campanha.'
+                        : 'Preencha os dados para criar uma nova campanha.' ?>
+                </p>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <form
+                        action="processar_admin.php"
+                        method="POST"
+                    >
+
+                        <!-- Identifica a ação e a campanha. -->
+                        <input
+                            type="hidden"
+                            name="acao"
+                            value="salvar_campanha"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="id_campanha"
+                            value="<?= e((string) $id) ?>"
+                        >
+
+                        <!-- Título da campanha. -->
+                        <div class="mb-3">
+
+                            <label
+                                for="titulo"
+                                class="form-label"
+                            >
+                                Título da campanha
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="titulo"
+                                name="titulo"
+                                maxlength="120"
+                                required
+                                value="<?= e($campanha['titulo_campanha'] ?? '') ?>"
+                                placeholder="Ex.: Campanha de arrecadação de alimentos"
+                            >
+
+                        </div>
+
+                        <!-- Descrição da campanha. -->
+                        <div class="mb-3">
+
+                            <label
+                                for="descricao"
+                                class="form-label"
+                            >
+                                Descrição
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="descricao"
+                                name="descricao"
+                                rows="4"
+                                placeholder="Descreva o objetivo da campanha..."
+                            ><?= e($campanha['descricao_campanha'] ?? '') ?></textarea>
+
+                        </div>
+
+                        <!-- Datas da campanha. -->
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label
+                                    for="dt_inicio"
+                                    class="form-label"
+                                >
+                                    Data de início
+                                </label>
+
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    id="dt_inicio"
+                                    name="dt_inicio"
+                                    required
+                                    value="<?= e($campanha['dt_inicio'] ?? '') ?>"
+                                >
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label
+                                    for="dt_fim"
+                                    class="form-label"
+                                >
+                                    Data de encerramento
+                                </label>
+
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    id="dt_fim"
+                                    name="dt_fim"
+                                    value="<?= e($campanha['dt_fim'] ?? '') ?>"
+                                >
+
+                                <div class="form-text">
+                                    Campo opcional.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Ponto de entrega. -->
+                        <div class="mb-3">
+
+                            <label
+                                for="id_ponto"
+                                class="form-label"
+                            >
+                                Ponto de entrega
+                            </label>
+
+                            <?php if ($ponto_atual !== null): ?>
+
+                                <!-- Na edição, o ponto não pode ser alterado. -->
+                                <p class="form-control-plaintext">
+                                    <?= e($ponto_atual['nome_ponto']) ?>
+                                </p>
+
+                                <input
+                                    type="hidden"
+                                    name="id_ponto"
+                                    value="<?= e((string) $ponto_atual['id_ponto']) ?>"
+                                >
+
+                            <?php elseif (!empty($pontos)): ?>
+
+                                <!-- Na criação, permite escolher um ponto ativo. -->
+                                <select
+                                    class="form-select"
+                                    id="id_ponto"
+                                    name="id_ponto"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Selecione um ponto de entrega
+                                    </option>
+
+                                    <?php foreach ($pontos as $ponto): ?>
+
+                                        <option
+                                            value="<?= e((string) $ponto['id_ponto']) ?>"
+                                        >
+                                            <?= e($ponto['nome_ponto']) ?>
+                                            — <?= e($ponto['endereco_ponto']) ?>
+                                        </option>
+
+                                    <?php endforeach; ?>
+
+                                </select>
+
+                            <?php else: ?>
+
+                                <?= aviso_vazio(
+                                    'Cadastre um ponto de entrega no DoaTEC.sql.'
+                                ) ?>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <!-- Horário de entrega. -->
+                        <div class="mb-3">
+
+                            <label
+                                for="horario_entrega"
+                                class="form-label"
+                            >
+                                Horário de entrega
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="horario_entrega"
+                                name="horario_entrega"
+                                maxlength="150"
+                                required
+                                value="<?= e($ponto_atual['horario_entrega'] ?? '') ?>"
+                                placeholder="Ex.: Seg a sex, das 9h às 17h"
+                            >
+
+                        </div>
+
+                        <!-- Instruções de entrega. -->
+                        <div class="mb-4">
+
+                            <label
+                                for="instrucoes_entrega"
+                                class="form-label"
+                            >
+                                Instruções de entrega
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="instrucoes_entrega"
+                                name="instrucoes_entrega"
+                                rows="3"
+                                placeholder="Informações adicionais para os doadores..."
+                            ><?= e($ponto_atual['instrucoes_entrega'] ?? '') ?></textarea>
+
+                            <div class="form-text">
+                                Campo opcional.
+                            </div>
+
+                        </div>
+
+                        <!-- Botões do formulário. -->
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                                <?= $sem_pontos ? 'disabled' : '' ?>
+                            >
+                                Salvar campanha
+                            </button>
+
+                            <?= botao_link(
+                                'Cancelar',
+                                'index.php',
+                                'outline-primary'
+                            ) ?>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<?php
+// ------------------------------------------------------------
+// 4. Carrega o rodapé
+// ------------------------------------------------------------
+
+require __DIR__ . '/../includes/footer.php';
+?>

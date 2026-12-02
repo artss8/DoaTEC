@@ -123,8 +123,15 @@ INSERT INTO tb_usuarios (
 VALUES (
     'Administrador',
     'admin@doatec.local',
-    '$2y$12$M4IEdPxgICK/Hlzyq8yV/ew3AmOt3rYMCWx8FyhiHustCNsGT0Sgu',
+    'fd6869c244617b402eff92ecaaa3bfa74014c5b6e1a768ec5b39c4b5f6ca630e',
     'ADMIN'
 );
 
-select * from tb_usuarios;
+INSERT INTO tb_pontos_entrega (
+    nome_ponto,
+    endereco_ponto
+)
+VALUES (
+    "Fatec Araraquara",
+    "R. Precide São Martim, 126 - Jardim Santa Clara, Araraquara - SP, 14811-380, Brazil"
+);

@@ -113,3 +113,535 @@
  *    Pronto quando: as 15 funções do prompt existem com estes nomes exatos
  *    e nenhuma monta SQL juntando texto vindo do formulário.
  */
+/*
+ * DoaTEC — admin/repository.php
+ * Dono: Pessoa 2 (Riva)
+ * Tipo: consultas SQL (somente banco de dados)
+ *
+ * Todas as funções utilizam mysqli procedural e prepared statements.
+ * As regras de negócio e validações ficam em admin/funcoes.php.
+ *
+ * IMPORTANTE:
+ * - db() fornece a conexão mysqli.
+ * - Os valores recebidos são enviados por parâmetros (?).
+ * - O único trecho dinâmico de SQL é $order_by, que deve chegar
+ *   validado por uma lista branca em admin/funcoes.php.
+ */
+
+
+/* ============================================================
+   CAMPANHAS
+   ============================================================ */
+
+/**
+ * Busca a campanha que deve aparecer no painel geral.
+ *
+ * Prioridade:
+ * 1. Campanhas ATIVAS.
+ * 2. Data de início mais recente.
+ * 3. ID mais recente.
+ *
+ * Campanhas ENCERRADAS não aparecem.
+ *
+ * Retorna um array associativo ou null.
+ */
+function repo_campanha_atual()
+{
+    $sql = "
+        SELECT *
+        FROM tb_campanhas
+        WHERE status_campanha <> 'ENCERRADA'
+        ORDER BY
+            status_campanha = 'ATIVA' DESC,
+            dt_inicio DESC,
+            id_campanha DESC
+        LIMIT 1
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+    $campanha = mysqli_fetch_assoc($resultado) ?: null;
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $campanha;
+}
+
+
+/**
+ * Busca uma campanha pelo seu ID.
+ *
+ * Retorna um array associativo ou null se não encontrar.
+ */
+function repo_campanha_por_id($id)
+{
+    $sql = "
+        SELECT *
+        FROM tb_campanhas
+        WHERE id_campanha = ?
+        LIMIT 1
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'i', $id);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+    $campanha = mysqli_fetch_assoc($resultado) ?: null;
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $campanha;
+}
+
+
+/**
+ * Lista todas as campanhas.
+ *
+ * $order_by deve ser validado antes da chamada, usando uma lista
+ * branca de ordenações permitidas em admin/funcoes.php.
+ *
+ * Não passe diretamente dados recebidos do formulário ou da URL.
+ */
+function repo_campanhas_listar($order_by)
+{
+    $sql = "
+        SELECT *
+        FROM tb_campanhas
+        ORDER BY $order_by
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+
+    $campanhas = [];
+
+    while ($linha = mysqli_fetch_assoc($resultado)) {
+        $campanhas[] = $linha;
+    }
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $campanhas;
+}
+
+
+/**
+ * Insere uma nova campanha.
+ *
+ * O status não é informado porque o banco já define ATIVA
+ * como valor padrão.
+ *
+ * $dt_fim pode ser null.
+ *
+ * Retorna o ID da campanha criada.
+ */
+function repo_campanha_inserir($titulo, $descricao, $dt_inicio, $dt_fim)
+{
+    $sql = "
+        INSERT INTO tb_campanhas (
+            titulo_campanha,
+            descricao_campanha,
+            dt_inicio,
+            dt_fim
+        )
+        VALUES (?, ?, ?, ?)
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param(
+        $stmt,
+        'ssss',
+        $titulo,
+        $descricao,
+        $dt_inicio,
+        $dt_fim
+    );
+    mysqli_stmt_execute($stmt);
+
+    $id = mysqli_insert_id(db());
+
+    mysqli_stmt_close($stmt);
+
+    return $id;
+}
+
+
+/**
+ * Atualiza os dados principais de uma campanha.
+ *
+ * Não altera imagem nem status.
+ */
+function repo_campanha_atualizar(
+    $id,
+    $titulo,
+    $descricao,
+    $dt_inicio,
+    $dt_fim
+) {
+    $sql = "
+        UPDATE tb_campanhas
+        SET
+            titulo_campanha = ?,
+            descricao_campanha = ?,
+            dt_inicio = ?,
+            dt_fim = ?
+        WHERE id_campanha = ?
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param(
+        $stmt,
+        'ssssi',
+        $titulo,
+        $descricao,
+        $dt_inicio,
+        $dt_fim,
+        $id
+    );
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+}
+
+
+/**
+ * Atualiza o status de uma campanha.
+ *
+ * A validação dos status permitidos fica em funcoes.php.
+ */
+function repo_campanha_status($id, $status)
+{
+    $sql = "
+        UPDATE tb_campanhas
+        SET status_campanha = ?
+        WHERE id_campanha = ?
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'si', $status, $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+}
+
+
+/* ============================================================
+   PONTOS DE ENTREGA
+   ============================================================ */
+
+/**
+ * Lista os pontos de entrega ativos cadastrados no banco.
+ *
+ * Os pontos são cadastrados diretamente no DoaTEC.sql.
+ */
+function repo_pontos_ativos()
+{
+    $sql = "
+        SELECT
+            id_ponto,
+            nome_ponto,
+            endereco_ponto
+        FROM tb_pontos_entrega
+        WHERE ativo = 1
+        ORDER BY nome_ponto
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+
+    $pontos = [];
+
+    while ($linha = mysqli_fetch_assoc($resultado)) {
+        $pontos[] = $linha;
+    }
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $pontos;
+}
+
+
+/**
+ * Busca os pontos associados a uma campanha.
+ *
+ * Retorna também o horário e as instruções de entrega.
+ * Uma campanha pode possuir mais de um ponto.
+ */
+function repo_pontos_da_campanha($id_campanha)
+{
+    $sql = "
+        SELECT
+            p.id_ponto,
+            p.nome_ponto,
+            p.endereco_ponto,
+            cp.horario_entrega,
+            cp.instrucoes_entrega
+        FROM tb_campanha_pontos cp
+        INNER JOIN tb_pontos_entrega p
+            ON p.id_ponto = cp.id_ponto
+        WHERE cp.id_campanha = ?
+        ORDER BY p.nome_ponto
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'i', $id_campanha);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+
+    $pontos = [];
+
+    while ($linha = mysqli_fetch_assoc($resultado)) {
+        $pontos[] = $linha;
+    }
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $pontos;
+}
+
+
+/**
+ * Salva o vínculo entre uma campanha e um ponto de entrega.
+ *
+ * Se o vínculo já existir, atualiza o horário e as instruções.
+ */
+function repo_campanha_ponto_salvar(
+    $id_campanha,
+    $id_ponto,
+    $horario,
+    $instrucoes
+) {
+    $sql = "
+        INSERT INTO tb_campanha_pontos (
+            id_campanha,
+            id_ponto,
+            horario_entrega,
+            instrucoes_entrega
+        )
+        VALUES (?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+            horario_entrega = VALUES(horario_entrega),
+            instrucoes_entrega = VALUES(instrucoes_entrega)
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param(
+        $stmt,
+        'iiss',
+        $id_campanha,
+        $id_ponto,
+        $horario,
+        $instrucoes
+    );
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+}
+
+
+/* ============================================================
+   ITENS DA CAMPANHA
+   ============================================================ */
+
+/**
+ * Lista os itens vinculados a uma campanha.
+ *
+ * Retorna os dados do catálogo e a meta definida para a campanha.
+ */
+function repo_itens_da_campanha($id_campanha)
+{
+    $sql = "
+        SELECT
+            i.id_item,
+            i.nome_item,
+            i.unidade_medida,
+            ci.meta_item
+        FROM tb_campanha_itens ci
+        INNER JOIN tb_itens i
+            ON i.id_item = ci.id_item
+        WHERE ci.id_campanha = ?
+        ORDER BY i.nome_item
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'i', $id_campanha);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+
+    $itens = [];
+
+    while ($linha = mysqli_fetch_assoc($resultado)) {
+        $itens[] = $linha;
+    }
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $itens;
+}
+
+
+/**
+ * Procura um item no catálogo pelo nome e pela unidade.
+ *
+ * Retorna um array associativo ou null.
+ */
+function repo_item_por_nome($nome, $unidade)
+{
+    $sql = "
+        SELECT *
+        FROM tb_itens
+        WHERE nome_item = ?
+          AND unidade_medida = ?
+        LIMIT 1
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'ss', $nome, $unidade);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+    $item = mysqli_fetch_assoc($resultado) ?: null;
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return $item;
+}
+
+
+/**
+ * Insere um item novo no catálogo.
+ *
+ * Retorna o ID do item criado.
+ */
+function repo_item_inserir($nome, $unidade)
+{
+    $sql = "
+        INSERT INTO tb_itens (
+            nome_item,
+            unidade_medida
+        )
+        VALUES (?, ?)
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'ss', $nome, $unidade);
+    mysqli_stmt_execute($stmt);
+
+    $id = mysqli_insert_id(db());
+
+    mysqli_stmt_close($stmt);
+
+    return $id;
+}
+
+
+/**
+ * Vincula um item do catálogo a uma campanha e define sua meta.
+ *
+ * Se o vínculo já existir, atualiza a meta.
+ *
+ * meta_item é DECIMAL(12,3), por isso utiliza o tipo 'd'.
+ */
+function repo_campanha_item_salvar($id_campanha, $id_item, $meta)
+{
+    $sql = "
+        INSERT INTO tb_campanha_itens (
+            id_campanha,
+            id_item,
+            meta_item
+        )
+        VALUES (?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+            meta_item = VALUES(meta_item)
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param(
+        $stmt,
+        'iid',
+        $id_campanha,
+        $id_item,
+        $meta
+    );
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+}
+
+
+/**
+ * Verifica se existem doações relacionadas ao item da campanha.
+ *
+ * Retorna true se existir pelo menos uma doação; caso contrário,
+ * retorna false.
+ */
+function repo_campanha_item_tem_doacoes($id_campanha, $id_item)
+{
+    $sql = "
+        SELECT COUNT(*) AS total
+        FROM tb_doacoes
+        WHERE id_campanha = ?
+          AND id_item = ?
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'ii', $id_campanha, $id_item);
+    mysqli_stmt_execute($stmt);
+
+    $resultado = mysqli_stmt_get_result($stmt);
+    $linha = mysqli_fetch_assoc($resultado);
+
+    mysqli_free_result($resultado);
+    mysqli_stmt_close($stmt);
+
+    return (int) $linha['total'] > 0;
+}
+
+
+/**
+ * Remove o vínculo entre um item e uma campanha.
+ *
+ * O item continua cadastrado no catálogo tb_itens.
+ * A regra que impede a remoção quando existem doações fica
+ * em admin/funcoes.php.
+ */
+function repo_campanha_item_remover($id_campanha, $id_item)
+{
+    $sql = "
+        DELETE FROM tb_campanha_itens
+        WHERE id_campanha = ?
+          AND id_item = ?
+    ";
+
+    $stmt = mysqli_stmt_init(db());
+    mysqli_stmt_prepare($stmt, $sql);
+    mysqli_stmt_bind_param($stmt, 'ii', $id_campanha, $id_item);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+}

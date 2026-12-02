@@ -120,3 +120,449 @@
  *    Pronto quando: tudo é conferido ANTES do INSERT/UPDATE/DELETE (o
  *    banco recusa com erro fatal) e todo erro é uma frase para o usuário.
  */
+/*
+ * DoaTEC — admin/funcoes.php
+ * Dono: Pessoa 2 (Riva)
+ * Tipo: regras de negócio (sem SQL)
+ *
+ * Este arquivo utiliza as funções de admin/repository.php.
+ * Não executa consultas SQL diretamente.
+ *
+ * Funções de salvamento retornam:
+ * - 'ok' quando a operação é concluída.
+ * - Uma mensagem em português quando ocorre uma validação inválida.
+ */
+
+
+/* ============================================================
+   FUNÇÕES USADAS POR OUTRAS PASTAS
+   ============================================================ */
+
+/**
+ * Retorna a campanha que deve aparecer no painel geral.
+ *
+ * Mantém as chaves originais retornadas pelo repository:
+ * id_campanha, titulo_campanha, descricao_campanha,
+ * img_campanha, dt_inicio, dt_fim e status_campanha.
+ */
+function campanha_atual()
+{
+    return repo_campanha_atual();
+}
+
+
+/**
+ * Retorna os pontos de entrega associados a uma campanha.
+ *
+ * Cada ponto contém:
+ * id_ponto, nome_ponto, endereco_ponto,
+ * horario_entrega e instrucoes_entrega.
+ */
+function pontos_da_campanha($id_campanha)
+{
+    return repo_pontos_da_campanha($id_campanha);
+}
+
+
+/* ============================================================
+   CONSULTAS E LISTAGENS DO ADMINISTRADOR
+   ============================================================ */
+
+/**
+ * Lista as campanhas com uma ordenação permitida.
+ *
+ * A lista branca impede que valores recebidos pela URL sejam
+ * inseridos diretamente no comando SQL.
+ */
+function listar_campanhas($ordem)
+{
+    $ordens = [
+        'titulo' => 'titulo_campanha ASC',
+        'inicio' => 'dt_inicio DESC',
+        'status' => 'status_campanha ASC'
+    ];
+
+    // Se a ordem não for uma string válida, utiliza início.
+    if (!is_string($ordem) || !isset($ordens[$ordem])) {
+        $ordem = 'inicio';
+    }
+
+    return repo_campanhas_listar($ordens[$ordem]);
+}
+
+
+/**
+ * Retorna os pontos de entrega ativos para o formulário.
+ *
+ * Os pontos são cadastrados diretamente no DoaTEC.sql.
+ */
+function listar_pontos()
+{
+    return repo_pontos_ativos();
+}
+
+
+/* ============================================================
+   SALVAR CAMPANHA
+   ============================================================ */
+
+/**
+ * Valida e salva uma campanha.
+ *
+ * $dados deve conter:
+ * titulo, descricao, dt_inicio, dt_fim, id_ponto,
+ * horario_entrega e instrucoes_entrega.
+ *
+ * Se $id for null, cria uma campanha.
+ * Se $id possuir valor, atualiza a campanha existente.
+ *
+ * Retorna 'ok' ou uma mensagem de erro.
+ */
+function salvar_campanha($dados, $id = null)
+{
+    /* --------------------------------------------------------
+       1. Verifica se a campanha existe quando está editando.
+       -------------------------------------------------------- */
+
+    if ($id !== null && !repo_campanha_por_id($id)) {
+        return 'Campanha não encontrada.';
+    }
+
+
+    /* --------------------------------------------------------
+       2. Obtém e valida o título.
+       -------------------------------------------------------- */
+
+    $titulo = trim((string) ($dados['titulo'] ?? ''));
+
+    if ($titulo === '' || mb_strlen($titulo, 'UTF-8') > 120) {
+        return 'Informe o título (até 120 caracteres).';
+    }
+
+
+    /* --------------------------------------------------------
+       3. Obtém a descrição.
+       -------------------------------------------------------- */
+
+    $descricao = trim((string) ($dados['descricao'] ?? ''));
+
+
+    /* --------------------------------------------------------
+       4. Valida e normaliza a data de início.
+       -------------------------------------------------------- */
+
+    $dataInicio = trim((string) ($dados['dt_inicio'] ?? ''));
+
+    $partesInicio = explode('-', $dataInicio);
+
+    if (
+        count($partesInicio) !== 3
+        || !ctype_digit($partesInicio[0])
+        || !ctype_digit($partesInicio[1])
+        || !ctype_digit($partesInicio[2])
+        || !checkdate(
+            (int) $partesInicio[1],
+            (int) $partesInicio[2],
+            (int) $partesInicio[0]
+        )
+    ) {
+        return 'Data de início inválida.';
+    }
+
+    // Normaliza para AAAA-MM-DD.
+    $dataInicio = sprintf(
+        '%04d-%02d-%02d',
+        $partesInicio[0],
+        $partesInicio[1],
+        $partesInicio[2]
+    );
+
+
+    /* --------------------------------------------------------
+       5. Valida e normaliza a data de encerramento.
+       -------------------------------------------------------- */
+
+    $dataFim = trim((string) ($dados['dt_fim'] ?? ''));
+
+    // Data vazia significa que a campanha não tem encerramento definido.
+    if ($dataFim === '') {
+        $dataFim = null;
+    } else {
+        $partesFim = explode('-', $dataFim);
+
+        if (
+            count($partesFim) !== 3
+            || !ctype_digit($partesFim[0])
+            || !ctype_digit($partesFim[1])
+            || !ctype_digit($partesFim[2])
+            || !checkdate(
+                (int) $partesFim[1],
+                (int) $partesFim[2],
+                (int) $partesFim[0]
+            )
+        ) {
+            return 'Data de fim inválida.';
+        }
+
+        // Normaliza para AAAA-MM-DD.
+        $dataFim = sprintf(
+            '%04d-%02d-%02d',
+            $partesFim[0],
+            $partesFim[1],
+            $partesFim[2]
+        );
+
+        // Com as datas normalizadas, a comparação das strings funciona.
+        if ($dataFim < $dataInicio) {
+            return 'A data de fim não pode ser antes do início.';
+        }
+    }
+
+
+    /* --------------------------------------------------------
+       6. Valida o ponto de entrega.
+       -------------------------------------------------------- */
+
+     $idPonto = (int) ($dados['id_ponto'] ?? 0);
+
+    $pontosAtuais = [];
+
+    if ($id !== null) {
+        // Na edição, recupera o ponto que já está associado.
+        $pontosAtuais = pontos_da_campanha($id);
+    }
+
+    if (!empty($pontosAtuais)) {
+        // Mantém o ponto atual, ignorando o valor enviado pelo formulário.
+        $idPonto = (int) $pontosAtuais[0]['id_ponto'];
+    } else {
+        /*
+         * Se é uma campanha nova ou ainda não possui ponto,
+         * verifica se o ponto informado está entre os ativos.
+         */
+        $pontosAtivos = listar_pontos();
+        $pontoValido = false;
+
+        foreach ($pontosAtivos as $ponto) {
+            if ((int) $ponto['id_ponto'] === $idPonto) {
+                $pontoValido = true;
+                break;
+            }
+        }
+
+        if (!$pontoValido) {
+            return 'Selecione um ponto de entrega válido.';
+        }
+    }
+
+    /* --------------------------------------------------------
+       7. Valida o horário de entrega.
+       -------------------------------------------------------- */
+
+    $horario = trim((string) ($dados['horario_entrega'] ?? ''));
+
+    if ($horario === '' || mb_strlen($horario, 'UTF-8') > 150) {
+        return 'Informe o horário de entrega.';
+    }
+
+
+    /* --------------------------------------------------------
+       8. Obtém as instruções de entrega.
+       -------------------------------------------------------- */
+
+    $instrucoes = trim((string) ($dados['instrucoes_entrega'] ?? ''));
+
+
+    /* --------------------------------------------------------
+       9. Insere ou atualiza a campanha.
+       -------------------------------------------------------- */
+
+    if ($id === null) {
+        // Cria a campanha e recebe o ID gerado pelo banco.
+        $id = repo_campanha_inserir(
+            $titulo,
+            $descricao,
+            $dataInicio,
+            $dataFim
+        );
+    } else {
+        // Atualiza somente os dados principais da campanha.
+        repo_campanha_atualizar(
+            $id,
+            $titulo,
+            $descricao,
+            $dataInicio,
+            $dataFim
+        );
+    }
+
+
+    /* --------------------------------------------------------
+       10. Salva o ponto, o horário e as instruções.
+       -------------------------------------------------------- */
+
+    repo_campanha_ponto_salvar(
+        $id,
+        $idPonto,
+        $horario,
+        $instrucoes
+    );
+
+    return 'ok';
+}
+
+
+/* ============================================================
+   ALTERAR STATUS DA CAMPANHA
+   ============================================================ */
+
+/**
+ * Altera o status de uma campanha.
+ *
+ * Os únicos status permitidos são:
+ * ATIVA, PAUSADA e ENCERRADA.
+ *
+ * Retorna 'ok' ou uma mensagem de erro.
+ */
+function mudar_status_campanha($id, $status)
+{
+    $statusValidos = [
+        'ATIVA',
+        'PAUSADA',
+        'ENCERRADA'
+    ];
+
+    // Confere o status e a existência da campanha.
+    if (
+        !in_array($status, $statusValidos, true)
+        || !repo_campanha_por_id($id)
+    ) {
+        return 'Status inválido.';
+    }
+
+    repo_campanha_status($id, $status);
+
+    return 'ok';
+}
+
+
+/* ============================================================
+   SALVAR ITEM NA CAMPANHA
+   ============================================================ */
+
+/**
+ * Valida e adiciona um item a uma campanha.
+ *
+ * O item é procurado primeiro no catálogo tb_itens.
+ * Se não existir, é criado.
+ *
+ * A meta pertence ao relacionamento entre campanha e item.
+ *
+ * Retorna 'ok' ou uma mensagem de erro.
+ */
+function salvar_item_campanha($id_campanha, $nome, $unidade, $meta)
+{
+    /* --------------------------------------------------------
+       1. Verifica se a campanha existe.
+       -------------------------------------------------------- */
+
+    if (!repo_campanha_por_id($id_campanha)) {
+        return 'Campanha não encontrada.';
+    }
+
+
+    /* --------------------------------------------------------
+       2. Valida o nome do item.
+       -------------------------------------------------------- */
+
+    $nome = trim((string) $nome);
+
+    if ($nome === '' || mb_strlen($nome, 'UTF-8') > 80) {
+        return 'Informe o nome do item (até 80 caracteres).';
+    }
+
+
+    /* --------------------------------------------------------
+       3. Valida a unidade de medida.
+       -------------------------------------------------------- */
+
+    $unidade = trim((string) $unidade);
+
+    if ($unidade === '' || mb_strlen($unidade, 'UTF-8') > 30) {
+        return 'Informe a unidade de medida (até 30 caracteres).';
+    }
+
+
+    /* --------------------------------------------------------
+       4. Valida a meta.
+       -------------------------------------------------------- */
+
+    $meta = filter_var(
+        $meta,
+        FILTER_VALIDATE_INT,
+        [
+            'options' => [
+                'min_range' => 1,
+                'max_range' => 100000
+            ]
+        ]
+    );
+
+    if ($meta === false) {
+        return 'Informe uma meta inteira entre 1 e 100.000.';
+    }
+
+
+    /* --------------------------------------------------------
+       5. Procura o item no catálogo.
+       -------------------------------------------------------- */
+
+    $item = repo_item_por_nome($nome, $unidade);
+
+    if ($item) {
+        // Reutiliza o item que já existe no catálogo.
+        $id_item = (int) $item['id_item'];
+    } else {
+        // Cria o item no catálogo e recebe seu ID.
+        $id_item = repo_item_inserir($nome, $unidade);
+    }
+
+
+    /* --------------------------------------------------------
+       6. Vincula o item à campanha e salva sua meta.
+       -------------------------------------------------------- */
+
+    repo_campanha_item_salvar(
+        $id_campanha,
+        $id_item,
+        $meta
+    );
+
+    return 'ok';
+}
+
+
+/* ============================================================
+   REMOVER ITEM DA CAMPANHA
+   ============================================================ */
+
+/**
+ * Remove o vínculo entre um item e uma campanha.
+ *
+ * O item não é apagado do catálogo.
+ * Se já houver doações, a remoção é recusada.
+ *
+ * Retorna 'ok' ou uma mensagem de erro.
+ */
+function remover_item_campanha($id_campanha, $id_item)
+{
+    // Verifica se existem doações vinculadas ao item da campanha.
+    if (repo_campanha_item_tem_doacoes($id_campanha, $id_item)) {
+        return 'Este item já tem doações e não pode ser removido.';
+    }
+
+    // Remove somente o vínculo da campanha com o item.
+    repo_campanha_item_remover($id_campanha, $id_item);
+
+    return 'ok';
+}

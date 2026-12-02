@@ -77,3 +77,182 @@
  *    Pronto quando: as 4 ações funcionam, toda ação termina em ir_para()
  *    e nenhum id vem da URL sem (int).
  */
+/*
+ * DoaTEC — admin/processar_admin.php
+ * Dono: Pessoa 2 (Riva)
+ *
+ * Recebe os formulários administrativos, verifica permissões,
+ * chama as funções de negócio e redireciona o usuário.
+ */
+
+// ------------------------------------------------------------
+// 1. Inicialização e verificação de acesso
+// ------------------------------------------------------------
+
+require __DIR__ . '/../includes/iniciar.php';
+
+exigir_perfil('ADMIN');
+
+// Carrega as funções de acesso ao banco e as regras de negócio.
+require_once __DIR__ . '/repository.php';
+require_once __DIR__ . '/funcoes.php';
+
+// ------------------------------------------------------------
+// 2. Recupera a ação e os identificadores enviados
+// ------------------------------------------------------------
+
+$acao = post_texto('acao');
+
+$id_campanha = (int) post_texto('id_campanha');
+$id_item = (int) post_texto('id_item');
+
+// ------------------------------------------------------------
+// 3. Executa a ação solicitada
+// ------------------------------------------------------------
+
+switch ($acao) {
+
+    // --------------------------------------------------------
+    // SALVAR CAMPANHA
+    // --------------------------------------------------------
+
+    case 'salvar_campanha':
+
+        $id = $id_campanha;
+
+        // Recupera os dados do formulário.
+        $dados = [
+            'titulo' => post_texto('titulo'),
+            'descricao' => post_texto('descricao'),
+            'dt_inicio' => post_texto('dt_inicio'),
+            'dt_fim' => post_texto('dt_fim'),
+            'id_ponto' => post_texto('id_ponto'),
+            'horario_entrega' => post_texto('horario_entrega'),
+            'instrucoes_entrega' => post_texto('instrucoes_entrega')
+        ];
+
+        // Chama a função responsável pelas validações e gravação.
+        $resultado = salvar_campanha(
+            $dados,
+            $id > 0 ? $id : null
+        );
+
+        if ($resultado === 'ok') {
+
+            mensagem('Campanha salva!');
+            ir_para('index.php');
+
+        } else {
+
+            mensagem($resultado, 'danger');
+
+            $destino = 'admin/campanha.php';
+
+            if ($id > 0) {
+                $destino .= '?id=' . $id;
+            }
+
+            ir_para($destino);
+        }
+
+        break;
+
+    // --------------------------------------------------------
+    // ALTERAR STATUS DA CAMPANHA
+    // --------------------------------------------------------
+
+    case 'status':
+
+        $status = post_texto('status');
+
+        $resultado = mudar_status_campanha(
+            $id_campanha,
+            $status
+        );
+
+        if ($resultado === 'ok') {
+
+            // Define a mensagem conforme o novo status.
+            if ($status === 'PAUSADA') {
+                mensagem('Arrecadação pausada.');
+
+            } elseif ($status === 'ATIVA') {
+                mensagem('Arrecadação reaberta.');
+
+            } elseif ($status === 'ENCERRADA') {
+                mensagem('Campanha encerrada.');
+            }
+
+        } else {
+
+            mensagem($resultado, 'danger');
+        }
+
+        ir_para('index.php');
+
+        break;
+
+    // --------------------------------------------------------
+    // SALVAR ITEM NA CAMPANHA
+    // --------------------------------------------------------
+
+    case 'salvar_item':
+
+        $resultado = salvar_item_campanha(
+            $id_campanha,
+            post_texto('nome_item'),
+            post_texto('unidade_medida'),
+            post_texto('meta_item')
+        );
+
+        if ($resultado === 'ok') {
+
+            mensagem('Item salvo!');
+
+        } else {
+
+            mensagem($resultado, 'danger');
+        }
+
+        ir_para(
+            'admin/itens.php?id_campanha=' . $id_campanha
+        );
+
+        break;
+
+    // --------------------------------------------------------
+    // REMOVER ITEM DA CAMPANHA
+    // --------------------------------------------------------
+
+    case 'remover_item':
+
+        $resultado = remover_item_campanha(
+            $id_campanha,
+            $id_item
+        );
+
+        if ($resultado === 'ok') {
+
+            mensagem('Item removido!');
+
+        } else {
+
+            mensagem($resultado, 'danger');
+        }
+
+        ir_para(
+            'admin/itens.php?id_campanha=' . $id_campanha
+        );
+
+        break;
+
+    // --------------------------------------------------------
+    // AÇÃO NÃO RECONHECIDA
+    // --------------------------------------------------------
+
+    default:
+
+        ir_para('index.php');
+
+        break;
+}

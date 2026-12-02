@@ -66,3 +66,217 @@
  *
  *    Pronto quando: a tabela ordena pelos 3 campos e os botões funcionam.
  */
+/*
+ * DoaTEC — admin/secao_painel.php
+ * Dono: Pessoa 2 (Riva)
+ *
+ * Seção administrativa incluída pelo painel principal.
+ * Exibe campanhas e permite gerenciar suas informações.
+ */
+
+// ------------------------------------------------------------
+// 1. Impede o acesso direto pela URL
+// ------------------------------------------------------------
+
+if (!defined('BASE_URL')) {
+    exit;
+}
+
+// ------------------------------------------------------------
+// 2. Recupera a ordenação e lista as campanhas
+// ------------------------------------------------------------
+
+$ordem = $_GET['ordem'] ?? 'inicio';
+
+$lista = listar_campanhas($ordem);
+
+?>
+
+<section class="secao">
+
+    <!-- Cabeçalho da seção -->
+    <div class="mb-4">
+
+        <p class="rotulo">
+            ADMINISTRAÇÃO
+        </p>
+
+        <h2 class="titulo-secao">
+            Campanhas
+        </h2>
+
+        <p class="text-secondary">
+            Gerencie as campanhas, suas metas e o estado da arrecadação.
+        </p>
+
+    </div>
+
+    <!-- Card com a tabela de campanhas -->
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <?php if (empty($lista)): ?>
+
+                <?= aviso_vazio('Nenhuma campanha cadastrada.') ?>
+
+            <?php else: ?>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">
+                                    <?= link_ordenar(
+                                        'Título',
+                                        'titulo',
+                                        $ordem
+                                    ) ?>
+                                </th>
+
+                                <th scope="col">
+                                    <?= link_ordenar(
+                                        'Período',
+                                        'inicio',
+                                        $ordem
+                                    ) ?>
+                                </th>
+
+                                <th scope="col">
+                                    <?= link_ordenar(
+                                        'Situação',
+                                        'status',
+                                        $ordem
+                                    ) ?>
+                                </th>
+
+                                <th scope="col" class="text-end">
+                                    Ações
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <?php foreach ($lista as $linha): ?>
+
+                                <?php
+                                // Formata a data de início.
+                                $data_inicio = date(
+                                    'd/m/Y',
+                                    strtotime($linha['dt_inicio'])
+                                );
+
+                                // Formata a data de fim, quando existir.
+                                $data_fim = !empty($linha['dt_fim'])
+                                    ? date(
+                                        'd/m/Y',
+                                        strtotime($linha['dt_fim'])
+                                    )
+                                    : 'Sem data de fim';
+                                ?>
+
+                                <tr>
+
+                                    <!-- Título da campanha -->
+                                    <td>
+                                        <strong>
+                                            <?= e($linha['titulo_campanha']) ?>
+                                        </strong>
+                                    </td>
+
+                                    <!-- Período da campanha -->
+                                    <td>
+                                        <?= e($data_inicio) ?>
+                                        <span class="text-secondary"> até </span>
+                                        <?= e($data_fim) ?>
+                                    </td>
+
+                                    <!-- Situação da campanha -->
+                                    <td>
+                                        <?= badge_status(
+                                            $linha['status_campanha']
+                                        ) ?>
+                                    </td>
+
+                                    <!-- Ações disponíveis -->
+                                    <td class="text-end">
+
+                                        <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                                            <!-- Editar campanha -->
+                                            <?= botao_link(
+                                                'Editar',
+                                                'admin/campanha.php?id=' .
+                                                (int) $linha['id_campanha'],
+                                                'outline-primary'
+                                            ) ?>
+
+                                            <!-- Gerenciar itens e metas -->
+                                            <?= botao_link(
+                                                'Itens e metas',
+                                                'admin/itens.php?id_campanha=' .
+                                                (int) $linha['id_campanha'],
+                                                'outline-primary'
+                                            ) ?>
+
+                                            <!-- Pausar ou reabrir arrecadação -->
+                                            <?php if (
+                                                $linha['status_campanha'] === 'ATIVA'
+                                            ): ?>
+
+                                                <?= botao_acao(
+                                                    'Pausar',
+                                                    'admin/processar_admin.php',
+                                                    [
+                                                        'acao' => 'status',
+                                                        'id_campanha' => (int) $linha['id_campanha'],
+                                                        'status' => 'PAUSADA'
+                                                    ],
+                                                    'outline-primary'
+                                                ) ?>
+
+                                            <?php elseif (
+                                                $linha['status_campanha'] === 'PAUSADA'
+                                            ): ?>
+
+                                                <?= botao_acao(
+                                                    'Reabrir',
+                                                    'admin/processar_admin.php',
+                                                    [
+                                                        'acao' => 'status',
+                                                        'id_campanha' => (int) $linha['id_campanha'],
+                                                        'status' => 'ATIVA'
+                                                    ],
+                                                    'outline-primary'
+                                                ) ?>
+
+                                            <?php endif; ?>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <?php endif; ?>
+
+        </div>
+
+    </div>
+
+</section>
