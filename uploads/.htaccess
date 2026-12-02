@@ -1,21 +1,14 @@
-# DoaTEC — uploads/.htaccess
-# Dono: Rhyan (Pessoa 4) · Tipo: proteção da pasta de imagens (Apache 2.4 / XAMPP)
-#
-# #ToDo
-#    [ ] testar abrir um .php colocado à mão na pasta pelo Apache/XAMPP (deve dar 403)
+# Proteção da pasta de imagens das campanhas (Apache 2.4 / XAMPP). Dono: Rhyan.
+# Só abre jpg/png/webp; qualquer script aqui dentro dá 403.
 
-# Desliga a listagem de arquivos do diretório
 Options -Indexes
-
-# Bloqueia por padrão o acesso a qualquer arquivo desta pasta
 Require all denied
 
-# Permite acesso apenas às extensões de imagem aceitas pelo sistema
 <FilesMatch "\.(?i:jpe?g|png|webp)$">
     Require all granted
 </FilesMatch>
 
-# Bloqueia explicitamente scripts (inclusive extensão dupla, ex.: foto.php.jpg)
+# extensão dupla também (ex.: foto.php.jpg)
 <FilesMatch "\.(?i:php[0-9]?|phtml|phar|cgi|sh)(\.|$)">
     Require all denied
 </FilesMatch>

@@ -1,31 +1,22 @@
 <?php
-/*
- * DoaTEC — doador/processar_doador.php
- * Dono: Arthur · Tipo: recebe os formulários da pasta doador · Acesso: DOADOR
- *
- * Pronto: registrar e cancelar. Não tem SQL aqui: só recebe o formulário,
- * verifica a permissão, chama doador/funcoes.php e redireciona.
- *
- * O id do doador vem SEMPRE da sessão (usuario_id()), nunca do formulário.
- * Assim ninguém doa ou cancela em nome de outra pessoa trocando o id.
- */
+// Recebe os formulários do doador (Arthur): registrar e cancelar.
+// O id do doador vem sempre da sessão, nunca do formulário, então ninguém doa em nome de outro.
 require __DIR__ . '/../includes/iniciar.php';
 exigir_perfil('DOADOR');
 
-$acao = post_texto('acao');
-
-switch ($acao) {
+switch (post_texto('acao')) {
     case 'registrar':
-        $id_item  = (int) post_texto('id_item');   // (int) como visto em aula
-        $id_ponto = (int) post_texto('id_ponto');
-        $resultado = registrar_doacao(usuario_id(), $id_item, $id_ponto, post_texto('quantidade'));
+        $id_campanha = (int) post_texto('id_campanha'); // prevenção de ataque
+        $id_item     = (int) post_texto('id_item');
+        $id_ponto    = (int) post_texto('id_ponto');
+        $resultado = registrar_doacao(usuario_id(), $id_campanha, $id_item, $id_ponto, post_texto('quantidade'));
 
         if ($resultado === 'ok') {
             mensagem('Doação registrada! Leve até o ponto de entrega.');
-            ir_para('index.php');
+            ir_para($id_campanha > 0 ? 'index.php?campanha=' . $id_campanha : 'index.php');
         }
         mensagem($resultado, 'danger');
-        ir_para('doador/doar.php?id_item=' . $id_item);
+        ir_para('doador/doar.php?id_campanha=' . $id_campanha . '&id_item=' . $id_item);
         break;
 
     case 'cancelar':
@@ -36,7 +27,9 @@ switch ($acao) {
         } else {
             mensagem($resultado, 'danger');
         }
-        ir_para('index.php');
+        // volta para a campanha que o doador estava olhando no painel
+        $id_campanha = (int) post_texto('id_campanha');
+        ir_para($id_campanha > 0 ? 'index.php?campanha=' . $id_campanha : 'index.php');
         break;
 
     default:

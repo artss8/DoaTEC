@@ -1,0 +1,10 @@
+# Proteção da raiz do projeto (Arthur): sem listagem de pastas e sem acesso
+# aos arquivos que não são do site (banco, patches, documentação, .git).
+Options -Indexes
+
+<FilesMatch "\.(?i:sql|patch|md|brM3)$">
+    Require all denied
+</FilesMatch>
+
+# Qualquer caminho com pasta ou arquivo começando com ponto (.git, .gitignore...)
+RedirectMatch 404 /\.

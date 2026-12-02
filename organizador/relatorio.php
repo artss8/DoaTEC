@@ -1,37 +1,25 @@
 <?php
-/*
- * DoaTEC — organizador/relatorio.php
- * Dono: Rhyan (Pessoa 4) · Tipo: página de relatório ordenável
- * Acesso: ORGANIZADOR, ADMIN
- *
- * Exibe a arrecadação por item usando exclusivamente total_por_item(),
- * garantindo números idênticos aos do painel principal.
- *
- * #ToDo
- *    [ ] conferir que o relatório bate com o painel do doador no teste dos cobertores
- *    [ ] tirar o print desta tela para o manual
- */
+// Relatório de arrecadação por item, ordenável por nome ou pelo que mais falta. Dono: Rhyan.
+// Os números vêm só de total_por_item(), os mesmos do painel.
 
 require __DIR__ . '/../includes/iniciar.php';
 exigir_perfil('ORGANIZADOR', 'ADMIN');
 
+// por id aceita também campanha encerrada (relatório histórico); sem id, a padrão do painel
 $id_campanha = (int) ($_GET['id_campanha'] ?? 0);
-if ($id_campanha > 0 && function_exists('repo_campanha_por_id')) {
-    $campanha = repo_campanha_por_id($id_campanha);
-} else {
-    $campanha = function_exists('campanha_atual') ? campanha_atual() : null;
-}
-
-$ordem = $_GET['ordem'] ?? 'nome';
-if (!is_string($ordem) || !in_array($ordem, ['nome', 'falta'], true)) {
-    $ordem = 'nome';
-}
-
+$campanha = $id_campanha > 0 ? repo_campanha_por_id($id_campanha) : campanha_atual();
+$abertas = campanhas_abertas();
+$ordem = ($_GET['ordem'] ?? '') === 'falta' ? 'falta' : 'nome';
 $itens = $campanha ? total_por_item($campanha['id_campanha'], $ordem) : [];
 
 $titulo_pagina = $campanha
     ? 'Relatório de arrecadação — ' . $campanha['titulo_campanha']
     : 'Relatório de arrecadação';
+
+// o painel não mostra campanha encerrada, então o Voltar dela vai para o painel padrão
+$voltar = $campanha && $campanha['status_campanha'] !== 'ENCERRADA'
+    ? 'index.php?campanha=' . (int) $campanha['id_campanha']
+    : 'index.php';
 
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -42,9 +30,23 @@ require __DIR__ . '/../includes/header.php';
     <p class="texto-suave">Somente doações confirmadas entram em recebido; itens a caminho ainda aguardam entrega.</p>
     <div class="acoes mt-3 d-print-none">
         <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir</button>
-        <?= botao_link('Voltar', 'index.php', 'outline-primary') ?>
+        <?= botao_link('Voltar', $voltar, 'outline-primary') ?>
     </div>
 </div>
+
+<?php if (count($abertas) > 1): ?>
+    <nav class="acoes mb-4 d-print-none" aria-label="Campanhas abertas">
+        <span class="texto-suave small">Campanhas abertas:</span>
+        <?php foreach ($abertas as $aberta): ?>
+            <?php $escolhida = $campanha && $aberta['id_campanha'] == $campanha['id_campanha']; ?>
+            <a class="btn btn-sm <?= $escolhida ? 'btn-primary' : 'btn-outline-primary' ?>"
+               href="?id_campanha=<?= (int) $aberta['id_campanha'] ?>&amp;ordem=<?= $ordem ?>"<?= $escolhida ? ' aria-current="page"' : '' ?>>
+                <?= e($aberta['titulo_campanha']) ?>
+                <?php if ($aberta['status_campanha'] === 'PAUSADA'): ?><small>(pausada)</small><?php endif; ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+<?php endif; ?>
 
 <?php if (!$campanha): ?>
     <?= aviso_vazio('Nenhuma campanha encontrada no momento.') ?>

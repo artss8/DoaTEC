@@ -1,15 +1,5 @@
 <?php
-/*
- * DoaTEC — usuarios/login.php
- * Tipo: página · Acesso: visitante
- *
- * Tela "Entre na sua conta" do Figma, em duas colunas: painel verde à
- * esquerda (some no celular) e formulário à direita. O formulário envia para
- * usuarios/processar_usuario.php (acao=login).
- *
- * #ToDo
- *    [ ] print para o manual
- */
+// Tela "Entre na sua conta" (Arthur). Envia para usuarios/processar_usuario.php (acao=login).
 require __DIR__ . '/../includes/iniciar.php';
 
 if (usuario_logado()) {

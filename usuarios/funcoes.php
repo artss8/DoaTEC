@@ -1,21 +1,6 @@
 <?php
-/*
- * DoaTEC — usuarios/funcoes.php
- * Tipo: regras de negócio (sem SQL)
- *
- * Pronto: fazer_login e cadastrar_usuario. O SQL fica em
- * usuarios/repository.php e o hash em senha_hash() (includes/seguranca.php):
- * SHA-256 com o e-mail como salt, regra do professor.
- *
- * Como o login confere a senha: o SHA-256 não tem volta, então o sistema
- * gera o hash de novo com o e-mail e a senha digitados e compara com o hash
- * guardado no banco. Se forem iguais, a senha está certa.
- *
- * #ToDo (quando fizerem as telas de senha e perfis)
- *    [ ] trocar_senha($id, $atual, $nova, $confirmacao)
- *    [ ] listar_usuarios($ordem) com lista branca
- *    [ ] mudar_perfil($id_alvo, $perfil) sem o admin mudar o próprio perfil
- */
+// Regras de usuários (Arthur): login, cadastro, troca de senha e perfis.
+// Senha em SHA-256 com o e-mail como salt (senha_hash, em includes/seguranca.php).
 
 // E-mail sempre do mesmo jeito: sem espaços e em minúsculas.
 function limpar_email($email)
@@ -27,21 +12,12 @@ function limpar_email($email)
 function fazer_login($email, $senha)
 {
     $email = limpar_email($email);
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $senha === '') {
-        return false;
-    }
-
     $usuario = repo_usuario_por_email($email);
-    if ($usuario === null) {
+
+    // o SHA-256 não tem volta: gera o hash de novo e compara (hash_equals leva sempre o mesmo tempo)
+    if ($usuario === null || !hash_equals($usuario['senha_hash'], senha_hash($email, $senha))) {
         return false;
     }
-
-    // hash_equals compara os dois hashes sempre no mesmo tempo (mais seguro que ==)
-    if (!hash_equals($usuario['senha_hash'], senha_hash($email, $senha))) {
-        return false;
-    }
-
     entrar($usuario);
     return true;
 }
@@ -64,11 +40,67 @@ function cadastrar_usuario($nome, $email, $senha, $confirmacao)
     if ($senha !== $confirmacao) {
         return 'As senhas não são iguais.';
     }
-    // Confere antes de gravar: o banco não aceita e-mail repetido (UNIQUE)
+    // confere antes porque o UNIQUE do e-mail daria erro fatal
     if (repo_usuario_por_email($email) !== null) {
         return 'Este e-mail já está cadastrado.';
     }
 
     repo_usuario_inserir($nome, $email, senha_hash($email, $senha));
+    return 'ok';
+}
+
+// O usuário confirma a senha atual antes de trocar. O id vem da sessão.
+// Primeiro os erros de digitação da senha nova, depois a conferência no banco.
+function trocar_senha($id_usuario, $atual, $nova, $confirmacao)
+{
+    if (strlen($nova) < 6) {
+        return 'A nova senha precisa ter pelo menos 6 caracteres.';
+    }
+    if ($nova !== $confirmacao) {
+        return 'A confirmação não é igual à nova senha.';
+    }
+
+    $usuario = repo_usuario_por_id($id_usuario);
+    if ($usuario === null || !hash_equals($usuario['senha_hash'], senha_hash($usuario['email_usuario'], $atual))) {
+        return 'A senha atual está errada.';
+    }
+    if ($nova === $atual) {
+        return 'A nova senha precisa ser diferente da atual.';
+    }
+
+    repo_usuario_trocar_senha($id_usuario, senha_hash($usuario['email_usuario'], $nova));
+    return 'ok';
+}
+
+// Lista branca: o ORDER BY não aceita ? no prepared statement.
+function listar_usuarios($ordem)
+{
+    $ordens = [
+        'nome'     => 'nome_usuario ASC',
+        'email'    => 'email_usuario ASC',
+        'perfil'   => 'perfil_usuario ASC, nome_usuario ASC',
+        'cadastro' => 'dt_cadastro DESC',
+    ];
+    if (!is_string($ordem) || !isset($ordens[$ordem])) {
+        $ordem = 'nome';
+    }
+    return repo_usuarios_listar($ordens[$ordem]);
+}
+
+// Só o admin chama (processar_usuario confere). Ele não muda o próprio perfil,
+// senão poderia ficar sem nenhum admin no sistema.
+function mudar_perfil($id_usuario, $perfil, $id_admin)
+{
+    if (!in_array($perfil, ['DOADOR', 'ORGANIZADOR', 'ADMIN'], true)) {
+        return 'Perfil inválido.';
+    }
+    if ($id_usuario === $id_admin) {
+        return 'Você não pode mudar o seu próprio perfil.';
+    }
+    if (repo_usuario_por_id($id_usuario) === null) {
+        return 'Usuário não encontrado.';
+    }
+
+    repo_usuario_trocar_perfil($id_usuario, $perfil);
     return 'ok';
 }

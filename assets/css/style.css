@@ -1,78 +1,6 @@
-/*
- * DoaTEC — assets/css/style.css
- * Dono: Arthur · PADRÕES PRONTOS (carregado pelo header.php em todas as páginas)
- *
- * REGRA DO GRUPO: cor, fonte, borda e sombra só existem AQUI. Nas páginas,
-    Use as classes do guia
- * abaixo ou as do Bootstrap, que já foram ajustadas para a paleta.
- *
- * ============================================================================
- * PALETA DO FIGMA
- * ============================================================================
- *   Verde           #1B4A40   botão principal, painel verde, links
- *   Verde escuro    #143A32   rodapé, hover
- *   Laranja         #F2A469   destaque em títulos
- *   Laranja forte   #D9772B   rótulos em caixa alta
- *   Creme           #F5F3EE   fundo
- *   Texto           #1F2B28   texto principal
- *   Texto suave     #5E6B66   texto de apoio
- *   Borda           #E3E0D8   bordas e campos
- *   (verde claro e laranja claro são tons de fundo derivados da paleta,
- *    usados só nos badges e alertas)
- *   Fonte: DM Sans (sujeito a mudanças pra Inter :D) 
- *
- * ============================================================================
- * GUIA RÁPIDO — QUAL CLASSE USAR
- * ============================================================================
- *  TEXTO
- *    <p class="rotulo">Bem-vindo ao DoaTEC</p>       rótulo laranja em caixa alta
- *    <h1 class="titulo-grande">... <span class="text-destaque">onde ajudar.</span></h1>
- *    <p class="texto-suave">Acesse para acompanhar a arrecadação.</p>
- *
- *  CABEÇALHO DE PÁGINA (toda página interna começa assim)
- *    <div class="pagina-cabecalho">
- *        <p class="rotulo">Administração</p>
- *        <h1>Itens e metas</h1>
- *        <p class="texto-suave">Campanha do Agasalho 2026</p>
- *    </div>
- *
- *  BOTÕES (prefira botao_link / botao_acao de includes/componentes.php)
- *    btn btn-primary            ação principal (verde)       ex.: Entrar, Salvar, Confirmar
- *    btn btn-outline-primary    ação secundária (branco)     ex.: Voltar, Relatório
- *    btn btn-laranja            chamada de destaque          ex.: Quero doar
- *    btn btn-danger             ação destrutiva              ex.: Remover, Cancelar doação
- *    btn btn-link               link discreto
- *    + w-100 para ocupar a largura toda, btn-sm para tabelas
- *
- *  CARDS
- *    <div class="card"><div class="card-body">
- *        <h2 class="card-titulo">Minhas doações</h2> ...
- *    </div></div>
- *    .card-destaque   card com faixa verde à esquerda (resumo, totais)
- *
- *  TABELAS
- *    <div class="table-responsive"><table class="table tabela-doatec"> ... </table></div>
- *
- *  FORMULÁRIOS
- *    <label class="form-label">E-mail</label> <input class="form-control">
- *    <select class="form-select">, <textarea class="form-control">
- *    campo com botão (olho da senha): <div class="input-group campo-senha"> input + button
- *
- *  TELA DIVIDIDA (login e cadastro, igual ao Figma)
- *    <div class="tela-dividida row g-0">
- *        <div class="col-lg-6 tela-dividida-lado painel-verde d-none d-lg-flex"> ... </div>
- *        <div class="col-lg-6 tela-dividida-lado"> <div class="tela-dividida-form"> formulário </div> </div>
- *    </div>
- *
- *  STATUS: use badge_status('PENDENTE') de componentes.php (classes .status-*)
- *  AVISOS: mensagem('...', 'success' | 'danger' | 'warning' | 'info')
- *
- */
+/* Estilo do site todo (Arthur). As cores do Figma ficam só aqui; as páginas usam estas classes e as do Bootstrap. */
 
-
-/* ==========================================================================
-   1.  Variáveis do css (sim isso existe pra vcs q nao sabem) 
-   ========================================================================== */
+/* Variáveis */
 :root {
     /* Paleta */
     --dt-verde: #1B4A40;
@@ -126,9 +54,7 @@
 }
 
 
-/* ==========================================================================
-   2. Base: fundo, texto, títulos e links
-   ========================================================================== */
+/* Base: fundo, texto, títulos e links */
 body {
     background: var(--dt-creme);
     color: var(--dt-texto);
@@ -163,9 +89,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   3. Textos do Figma
-   ========================================================================== */
+/* Textos do Figma */
 .rotulo {
     color: var(--dt-laranja-forte);
     font-size: 0.78rem;
@@ -186,15 +110,12 @@ a:hover {
 }
 
 .texto-suave,
-.text-secondary,
-.text-muted {
+.text-secondary {
     color: var(--dt-texto-suave) !important;
 }
 
 
-/* ==========================================================================
-   4. Estrutura de página
-   ========================================================================== */
+/* Estrutura de página */
 .pagina-cabecalho {
     margin-bottom: 2rem;
 }
@@ -223,9 +144,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   5. Botões
-   ========================================================================== */
+/* Botões */
 .btn {
     --bs-btn-padding-y: 0.65rem;
     --bs-btn-padding-x: 1.25rem;
@@ -266,18 +185,6 @@ a:hover {
     --bs-btn-active-border-color: var(--dt-verde-escuro);
 }
 
-.btn-laranja {
-    --bs-btn-color: var(--dt-texto);
-    --bs-btn-bg: var(--dt-laranja);
-    --bs-btn-border-color: var(--dt-laranja);
-    --bs-btn-hover-color: var(--dt-branco);
-    --bs-btn-hover-bg: var(--dt-laranja-forte);
-    --bs-btn-hover-border-color: var(--dt-laranja-forte);
-    --bs-btn-active-color: var(--dt-branco);
-    --bs-btn-active-bg: var(--dt-laranja-forte);
-    --bs-btn-active-border-color: var(--dt-laranja-forte);
-}
-
 .btn-danger {
     --bs-btn-bg: var(--dt-vermelho);
     --bs-btn-border-color: var(--dt-vermelho);
@@ -294,9 +201,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   6. Formulários
-   ========================================================================== */
+/* Formulários */
 .form-label {
     font-weight: 600;
     font-size: 0.92rem;
@@ -344,9 +249,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   7. Cards
-   ========================================================================== */
+/* Cards */
 .card {
     background: var(--dt-branco);
     border: 1px solid var(--dt-borda);
@@ -364,14 +267,8 @@ a:hover {
     margin-bottom: 1rem;
 }
 
-.card-destaque {
-    border-left: 4px solid var(--dt-verde);
-}
 
-
-/* ==========================================================================
-   8. Tabelas
-   ========================================================================== */
+/* Tabelas */
 .tabela-doatec {
     --bs-table-bg: transparent;
     --bs-table-hover-bg: var(--dt-creme);
@@ -404,9 +301,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   9. Status (badge_status de componentes.php)
-   ========================================================================== */
+/* Status (badge_status de componentes.php) */
 .badge {
     font-weight: 600;
     font-size: 0.72rem;
@@ -416,17 +311,12 @@ a:hover {
     vertical-align: middle;
 }
 
-.status-pendente  { background: var(--dt-laranja-claro); color: var(--dt-laranja-forte); }
-.status-recebida  { background: var(--dt-verde-claro);   color: var(--dt-verde); }
-.status-cancelada { background: var(--dt-borda);          color: var(--dt-texto-suave); }
-.status-ativa     { background: var(--dt-verde-claro);   color: var(--dt-verde); }
-.status-pausada   { background: var(--dt-laranja-claro); color: var(--dt-laranja-forte); }
-.status-encerrada { background: var(--dt-borda);          color: var(--dt-texto-suave); }
+.status-pendente,  .status-pausada   { background: var(--dt-laranja-claro); color: var(--dt-laranja-forte); }
+.status-recebida,  .status-ativa     { background: var(--dt-verde-claro);   color: var(--dt-verde); }
+.status-cancelada, .status-encerrada { background: var(--dt-borda);         color: var(--dt-texto-suave); }
 
 
-/* ==========================================================================
-   10. Avisos (mensagem() de seguranca.php)
-   ========================================================================== */
+/* Avisos (mensagem() de seguranca.php) */
 .alert {
     border-radius: var(--dt-raio);
     border-width: 1px;
@@ -439,9 +329,7 @@ a:hover {
 .alert-light   { background: var(--dt-branco);         border-color: var(--dt-borda); color: var(--dt-texto-suave); }
 
 
-/* ==========================================================================
-   11. Barra de progresso e imagem da campanha
-   ========================================================================== */
+/* Barra de progresso e imagem da campanha */
 .progress {
     height: 1.25rem;
     background: var(--dt-creme);
@@ -462,19 +350,13 @@ a:hover {
 }
 
 .img-campanha-vazia {
-    height: 160px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--dt-creme);
-    border: 1px dashed var(--dt-borda);
-    color: var(--dt-texto-suave);
 }
 
 
-/* ==========================================================================
-   12. Topo e rodapé (header.php e footer.php)
-   ========================================================================== */
+/* Topo e rodapé (header.php e footer.php) */
 /* Topo claro do Figma */
 .topo-doatec {
     background: var(--dt-creme);
@@ -554,11 +436,9 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   13. Tela dividida
-   ========================================================================== */
+/* Tela dividida */
 .tela-dividida {
-    flex-direction: row; /* funciona mesmo se alguém usar junto com .card */
+    flex-direction: row;
     background: var(--dt-creme);
     border: 1px solid var(--dt-borda);
     border-radius: var(--dt-raio-card);
@@ -584,9 +464,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   14. Tela do doador (painel, Minhas doações e Quero doar)
-   ========================================================================== */
+/* Tela do doador (painel, Minhas doações e Quero doar) */
 
 /* Hero da campanha */
 .hero-campanha {
@@ -806,9 +684,7 @@ a:hover {
 }
 
 
-/* ==========================================================================
-   15. Celular pq podemos pensar no mobile :)
-   ========================================================================== */
+/* Celular */
 @media (max-width: 576px) {
     .topo-nome,
     .link-senha {
@@ -823,7 +699,7 @@ a:hover {
         padding: 1.1rem;
     }
 
-    .img-campanha {
+    .hero-campanha .img-campanha {
         max-height: 200px;
     }
 

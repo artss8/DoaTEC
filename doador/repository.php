@@ -1,112 +1,73 @@
 <?php
-/*
- * DoaTEC — doador/repository.php
- * Dono: Arthur · Tipo: consultas SQL (só SQL, sem regra)
- *
- * Pronto. Mesmo padrão de prepared statement das aulas:
- * mysqli_stmt_init + mysqli_stmt_prepare + bind_param + execute.
- *
- *    repo_doador_item_da_campanha($id_campanha, $id_item)   item ou null
- *    repo_doador_ponto_da_campanha($id_campanha, $id_ponto) true/false
- *    repo_doacao_inserir($id_usuario, $id_campanha, $id_item, $id_ponto, $qtd)
- *    repo_doacao_cancelar($id_doacao, $id_usuario)          true se cancelou
- *    repo_doacoes_do_usuario($id_usuario, $order_by)        lista
- *
- * Tabela principal: tb_doacoes. As FKs dela exigem que o item esteja em
- * tb_campanha_itens e o ponto em tb_campanha_pontos (da mesma campanha).
- */
+// SQL do doador (Arthur), tabela tb_doacoes. As FKs exigem que o item e o ponto
+// estejam ligados à mesma campanha (tb_campanha_itens e tb_campanha_pontos).
 
-// Busca um item que faz parte da campanha. Devolve o array ou null.
+// Item que faz parte da campanha, ou null.
 function repo_doador_item_da_campanha($id_campanha, $id_item)
 {
     $sql = "SELECT i.id_item, i.nome_item, i.unidade_medida
             FROM tb_campanha_itens ci
             JOIN tb_itens i ON i.id_item = ci.id_item
             WHERE ci.id_campanha = ? AND ci.id_item = ?";
-
     $stmt = mysqli_stmt_init(db());
     mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'ii', $id_campanha, $id_item);
     mysqli_stmt_execute($stmt);
-    $resultado = mysqli_stmt_get_result($stmt);
-    $linha = mysqli_fetch_assoc($resultado);
-    mysqli_stmt_close($stmt);
-
-    if (!$linha) {
-        return null;
-    }
-    return $linha;
+    $res = mysqli_stmt_get_result($stmt);
+    return mysqli_fetch_assoc($res);
 }
 
-// Confere se o ponto de entrega está ligado à campanha.
+// true se o ponto de entrega está ligado à campanha.
 function repo_doador_ponto_da_campanha($id_campanha, $id_ponto)
 {
-    $sql = "SELECT id_ponto
-            FROM tb_campanha_pontos
-            WHERE id_campanha = ? AND id_ponto = ?";
-
+    $sql = "SELECT id_ponto FROM tb_campanha_pontos WHERE id_campanha = ? AND id_ponto = ?";
     $stmt = mysqli_stmt_init(db());
     mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'ii', $id_campanha, $id_ponto);
     mysqli_stmt_execute($stmt);
-    $resultado = mysqli_stmt_get_result($stmt);
-    $linha = mysqli_fetch_assoc($resultado);
-    mysqli_stmt_close($stmt);
-
-    return $linha ? true : false;
+    mysqli_stmt_store_result($stmt);
+    return mysqli_stmt_num_rows($stmt) == 1;
 }
 
-// Grava a intenção de doação. Status (PENDENTE) e data ficam com o DEFAULT
-// do banco.
+// Status (PENDENTE) e data ficam com o DEFAULT do banco.
 function repo_doacao_inserir($id_usuario, $id_campanha, $id_item, $id_ponto, $qtd)
 {
     $sql = "INSERT INTO tb_doacoes (id_usuario, id_campanha, id_item, id_ponto, qtd_prometida)
             VALUES (?, ?, ?, ?, ?)";
-
     $stmt = mysqli_stmt_init(db());
     mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'iiiii', $id_usuario, $id_campanha, $id_item, $id_ponto, $qtd);
     mysqli_stmt_execute($stmt);
-    mysqli_stmt_close($stmt);
 }
 
-// Cancela a doação. O WHERE garante no próprio banco que só o dono cancela
-// e só enquanto está PENDENTE. NOW() do banco respeita o CHECK
-// (dt_cancelamento >= dt_intencao). Devolve true se cancelou.
+// O WHERE garante que só o dono cancela e só se estiver PENDENTE.
+// NOW() do banco por causa do CHECK dt_cancelamento >= dt_intencao.
 function repo_doacao_cancelar($id_doacao, $id_usuario)
 {
     $sql = "UPDATE tb_doacoes
             SET status_doacao = 'CANCELADA', dt_cancelamento = NOW()
             WHERE id_doacao = ? AND id_usuario = ? AND status_doacao = 'PENDENTE'";
-
     $stmt = mysqli_stmt_init(db());
     mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'ii', $id_doacao, $id_usuario);
     mysqli_stmt_execute($stmt);
-    $mudou = mysqli_stmt_affected_rows($stmt);
-    mysqli_stmt_close($stmt);
-
-    return $mudou === 1;
+    return mysqli_stmt_affected_rows($stmt) == 1;
 }
 
-// Doações de um usuário, com o nome do item.
-// $order_by chega já validado por lista branca em funcoes.php.
+// $order_by já vem da lista branca do funcoes.php.
 function repo_doacoes_do_usuario($id_usuario, $order_by)
 {
-    $sql = "SELECT d.id_doacao, i.nome_item, i.unidade_medida, d.qtd_prometida,
+    $sql = "SELECT d.id_doacao, c.titulo_campanha, i.nome_item, i.unidade_medida, d.qtd_prometida,
                    d.status_doacao, d.dt_intencao
             FROM tb_doacoes d
+            JOIN tb_campanhas c ON c.id_campanha = d.id_campanha
             JOIN tb_itens i ON i.id_item = d.id_item
             WHERE d.id_usuario = ?
-            ORDER BY {$order_by}";
-
+            ORDER BY $order_by";
     $stmt = mysqli_stmt_init(db());
     mysqli_stmt_prepare($stmt, $sql);
     mysqli_stmt_bind_param($stmt, 'i', $id_usuario);
     mysqli_stmt_execute($stmt);
-    $resultado = mysqli_stmt_get_result($stmt);
-    $linhas = mysqli_fetch_all($resultado, MYSQLI_ASSOC);
-    mysqli_stmt_close($stmt);
-
-    return $linhas;
+    $res = mysqli_stmt_get_result($stmt);
+    return mysqli_fetch_all($res, MYSQLI_ASSOC);
 }

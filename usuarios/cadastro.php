@@ -1,16 +1,6 @@
 <?php
-/*
- * DoaTEC — usuarios/cadastro.php
- * Tipo: página · Acesso: visitante
- *
- * Mesmo layout do login. Não tem campo de perfil: toda conta nova é de
- * doador, e quem promove a organizador ou admin é o administrador (senão
- * qualquer pessoa poderia se cadastrar como admin). Envia para
- * usuarios/processar_usuario.php (acao=cadastro).
- *
- * #ToDo
- *    [ ] print para o manual
- */
+// Tela de cadastro (Arthur), mesmo layout do login. Envia para processar_usuario.php (acao=cadastro).
+// Não tem campo de perfil: toda conta nasce DOADOR, senão qualquer um se cadastrava como admin.
 require __DIR__ . '/../includes/iniciar.php';
 
 if (usuario_logado()) {
@@ -60,7 +50,7 @@ require __DIR__ . '/../includes/header.php';
 
                 <label class="form-label" for="confirmacao">Confirme a senha</label>
                 <div class="input-group campo-senha mb-4">
-                    <input class="form-control" type="password" id="confirmacao" name="confirmacao" minlength="6"
+                    <input class="form-control" type="password" id="confirmacao" name="confirmacao" minlength="6" data-igual-a="senha"
                            placeholder="Digite a senha de novo" required>
                     <button class="btn" type="button" data-mostrar-senha="confirmacao" aria-label="Mostrar senha">👁</button>
                 </div>

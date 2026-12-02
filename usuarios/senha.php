@@ -1,32 +1,54 @@
 <?php
-/*
- * DoaTEC — usuarios/senha.php
- * Dono: Pessoa 1 · Tipo: página · Acesso: qualquer usuário logado
- *
- * 1) PROMPT PARA IA
- *    VISUAL (paleta do Figma, igual para todo o grupo): cores e fonte vêm
- *    SÓ de assets/css/style.css. Nunca escreva cor nas páginas (nada de
- *    hex, rgb ou style="color:..."). Use: btn-primary (verde #1B4A40),
- *    btn-outline-primary, bg-primary, text-primary, .rotulo (laranja forte
- *    #D9772B, caixa alta), .text-destaque (laranja #F2A469), .painel-verde,
- *    .titulo-grande, .card (branco) e as funções de includes/componentes.php.
- *    Fundo creme #F5F3EE, texto #1F2B28, texto suave text-secondary
- *    (#5E6B66), fonte DM Sans. Se faltar alguma classe, peça à Pessoa 3.
- *    Regras do DoaTEC: PHP procedural; página só com HTML e pequenos
- *    trechos PHP; Bootstrap 5 e as funções de includes/componentes.php.
- *
- *    Escreva usuarios/senha.php:
- *    require __DIR__ . '/../includes/iniciar.php';
- *    exigir_perfil('DOADOR', 'ORGANIZADOR', 'ADMIN');
- *    header.php, formulário POST para processar_usuario.php com hidden
- *    acao=senha, senha atual, nova senha e confirmação (minlength 6),
- *    botão "Alterar senha", botao_link('Voltar', 'index.php'), footer.php.
- *
- * 2) CONTEXTO
- *    O admin inicial entra com a senha do README e troca aqui no primeiro
- *    acesso. Esse passo aparece no manual.
- *
- * 3) #ToDo
- *    [ ] formulário de troca de senha
- *    [ ] print para o manual (primeiro acesso)
- */
+// Alterar a própria senha (Arthur). Envia para usuarios/processar_usuario.php (acao=senha).
+require __DIR__ . '/../includes/iniciar.php';
+exigir_perfil('DOADOR', 'ORGANIZADOR', 'ADMIN');
+
+$titulo_pagina = 'Alterar senha';
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="pagina-cabecalho">
+    <p class="rotulo">Sua conta</p>
+    <h1>Alterar senha</h1>
+    <p class="texto-suave">Para trocar, confirme primeiro a senha que você usa hoje.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <form action="<?= e(BASE_URL) ?>/usuarios/processar_usuario.php" method="post">
+                    <input type="hidden" name="acao" value="senha">
+
+                    <label class="form-label" for="senha_atual">Senha atual</label>
+                    <div class="input-group campo-senha mb-3">
+                        <input class="form-control" type="password" id="senha_atual" name="senha_atual" autocomplete="current-password" required>
+                        <button class="btn" type="button" data-mostrar-senha="senha_atual" aria-label="Mostrar senha">👁</button>
+                    </div>
+
+                    <label class="form-label" for="nova_senha">Nova senha</label>
+                    <div class="input-group campo-senha mb-3">
+                        <input class="form-control" type="password" id="nova_senha" name="nova_senha" minlength="6" autocomplete="new-password"
+                               data-diferente-de="senha_atual"
+                               placeholder="Mínimo de 6 caracteres" required>
+                        <button class="btn" type="button" data-mostrar-senha="nova_senha" aria-label="Mostrar senha">👁</button>
+                    </div>
+
+                    <label class="form-label" for="confirmacao">Confirme a nova senha</label>
+                    <div class="input-group campo-senha mb-4">
+                        <input class="form-control" type="password" id="confirmacao" name="confirmacao" minlength="6" autocomplete="new-password"
+                               data-igual-a="nova_senha" required>
+                        <button class="btn" type="button" data-mostrar-senha="confirmacao" aria-label="Mostrar senha">👁</button>
+                    </div>
+
+                    <div class="acoes">
+                        <button class="btn btn-primary" type="submit">Salvar nova senha</button>
+                        <?= botao_link('Cancelar', 'index.php', 'outline-primary') ?>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>

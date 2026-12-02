@@ -1,10 +1,6 @@
 <?php
-/*
- * DoaTEC — includes/footer.php
- * Dono: Pessoa 1 · PRONTO
- * Rodapé idêntico em todas as páginas (exigência do enunciado), no visual
- * do Figma: logo à esquerda, frase no meio, créditos à direita.
- */
+// Rodapé igual em todas as páginas (Arthur).
+if (!defined('BASE_URL')) { exit; }
 ?>
 </main>
 

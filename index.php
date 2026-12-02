@@ -1,14 +1,5 @@
 <?php
-/*
- * DoaTEC — index.php
- * Dono: Pessoa 1 · PRONTO
- *
- * Página inicial E painel único de todos os perfis. O conteúdo fica em
- * includes/painel.php: bloco da campanha igual para todos + botões e seção
- * de acordo com o perfil (visitante, doador, organizador, admin).
- * Depois do login e de qualquer ação, todo mundo volta para cá:
- *     ir_para('index.php');
- */
+// Página inicial e painel de todos os perfis; o conteúdo fica em includes/painel.php (Arthur).
 require __DIR__ . '/includes/iniciar.php';
 
 $titulo_pagina = 'Início';

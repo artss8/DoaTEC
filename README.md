@@ -1,161 +1,137 @@
-# DoaTEC
+<div align="center">
 
-Sistema web para organizar campanhas de doação. Campanha piloto: **Campanha do Agasalho**.
-Projeto de Curricularização da Extensão — 4º semestre de ADS, Fatec Araraquara (Programação Web + Banco de Dados).
+# 💚 DoaTEC
 
-Quem quer doar vê o que está faltando, quanto já foi recebido e onde entregar. Quem organiza confirma o que chegou ao ponto de coleta. **Só a quantidade efetivamente recebida entra no total arrecadado.**
+**Campanhas de doação organizadas, do pedido à entrega.**
 
-- PHP procedural (sem orientação a objetos) + MySQL/MariaDB
-- Bootstrap 5 com a paleta do Figma
-- Três perfis: Doador, Organizador e Administrador
+Quem doa vê o que falta, quanto já chegou e onde entregar.
+Quem organiza confirma o que realmente chegou ao ponto de coleta.
 
----
+![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
+![MariaDB](https://img.shields.io/badge/MariaDB-10.4-003545?logo=mariadb&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+![XAMPP](https://img.shields.io/badge/XAMPP-local-FB7A24?logo=xampp&logoColor=white)
+![Fatec](https://img.shields.io/badge/Fatec-Araraquara-B20000)
 
-## Como rodar (ambiente de desenvolvimento)
+<img src="docs/img/painel.png" alt="Painel do DoaTEC com a Campanha do Agasalho" width="820">
 
-1. Instale o XAMPP e deixe o projeto em `C:\xampp\htdocs\DoaTEC`.
-2. Copie `config.exemplo.php` para `config.php` e coloque a senha do seu MySQL (o `config.php` não vai para o GitHub).
-3. Ligue Apache e MySQL no painel do XAMPP.
-4. Abra `http://localhost/DoaTEC/`.
-
-> Instalação do banco e credencial do primeiro acesso: **a fazer (Pessoa 2 / Pessoa 1)** quando o `database/DoaTEC.sql` existir.
+</div>
 
 ---
 
-## Divisão do trabalho: quem faz cada pasta
+## Sobre o projeto
 
-Cada pessoa mexe **só na sua pasta**. Todo arquivo já vem com três partes nos comentários:
+O **DoaTEC** nasceu de um problema comum em campanhas solidárias: muita gente quer ajudar, mas ninguém sabe ao certo **o que ainda falta**, **quanto já foi arrecadado** e **onde entregar**. As informações ficam espalhadas em grupos de mensagem e planilhas, e o total costuma misturar o que foi prometido com o que de fato chegou.
 
-1. **Prompt para IA** — texto pronto para colar numa IA, explicando exatamente o que fazer.
-2. **Contexto** — para que o arquivo serve e com o que ele se liga.
-3. **#ToDo** — checklist para ir marcando.
+O sistema resolve isso com uma regra simples: **só conta no total o que o organizador confirmou ter recebido**. Prometer uma doação registra a intenção, mas o número só sobe quando a entrega acontece.
 
-### ✅ Já está pronto (não precisa mexer)
+O projeto foi desenvolvido para a **Curricularização da Extensão** do 4º semestre de **Análise e Desenvolvimento de Sistemas** da **Fatec Araraquara**, nas disciplinas de **Programação Web** e **Banco de Dados**. A campanha piloto é a **Campanha do Agasalho**.
 
-| Arquivo | O que faz |
+## O que dá para fazer
+
+| Perfil | O que faz |
 |---|---|
-| `includes/iniciar.php` | Primeira linha de toda página: config, sessão, conexão `db()` e todas as funções |
-| `includes/seguranca.php` | `e()`, `senha_hash()`, `entrar()`, `sair()`, `exigir_perfil()`, `mensagem()`, `ir_para()` |
-| `includes/componentes.php` | Botões, imagem da campanha, badges de status, barra de progresso, aviso de lista vazia, link de ordenar |
-| `includes/header.php` / `footer.php` | Topo e rodapé iguais em todas as páginas |
-| `includes/painel.php` | Painel único: bloco da campanha igual para todos + botões e seção conforme o perfil |
-| `index.php` | Página inicial e painel de todo mundo |
-| `assets/css/style.css` | Paleta do Figma (cores e fonte) |
-| `assets/js/app.js` | Confirmação antes de enviar formulário |
+| 👀 **Visitante** | Vê as campanhas abertas, o que falta em cada item, o ponto de entrega e o horário |
+| 🙋 **Doador** | Registra a intenção de doar, acompanha as próprias doações e cancela as pendentes |
+| 📦 **Organizador** | Confirma o que chegou, cuida da imagem da campanha e tira o relatório de arrecadação |
+| 🛠️ **Administrador** | Cria e edita campanhas, define itens e metas, pausa ou encerra e gerencia os perfis |
 
----
+- Várias campanhas abertas ao mesmo tempo, com um seletor no topo do painel
+- Metas por item, com barra de progresso e quanto falta
+- Relatórios ordenáveis (por nome, pelo que mais falta, por data, por situação)
+- Envio, troca e remoção da imagem da campanha
+- Visual responsivo, que funciona também no celular
 
-### 👤 Enzo — pasta `usuarios/`
+## Telas
 
-**O que faz:** login, cadastro, troca de senha e a tela onde o admin promove alguém a Organizador ou Admin.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/doar.png" alt="Tela de doar um item"><br><sub><b>Doar:</b> o doador escolhe a quantidade e vê onde entregar</sub></td>
+    <td width="50%"><img src="docs/img/relatorio.png" alt="Relatório de arrecadação"><br><sub><b>Relatório:</b> recebido, a caminho e o que falta por item</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/login.png" alt="Tela de login"><br><sub><b>Entrar:</b> login com e-mail e senha</sub></td>
+    <td width="50%"><img src="docs/img/admin.png" alt="Painel do administrador"><br><sub><b>Administração:</b> campanhas, entregas pendentes e imagem</sub></td>
+  </tr>
+</table>
 
-| Arquivo | O que fazer |
+## Tecnologias
+
+- **PHP 8.2** procedural, sem orientação a objetos
+- **MariaDB 10.4 / MySQL 8** com `mysqli` e *prepared statements*
+- **Bootstrap 5** com a paleta do protótipo feito no Figma
+- **XAMPP** como ambiente local
+
+## Como rodar
+
+1. Instale o [XAMPP](https://www.apachefriends.org/) e coloque o projeto em `C:\xampp\htdocs\DoaTEC`.
+2. Ligue o **Apache** e o **MySQL** no painel do XAMPP.
+3. No phpMyAdmin, vá em **Importar** e envie `database/DoaTEC.sql`. O script cria o banco `doatec` do zero.
+4. Copie `config.exemplo.php` para `config.php`. No XAMPP padrão (usuário `root` sem senha) não precisa mudar nada.
+5. Acesse **http://localhost/DoaTEC/**.
+
+> O Bootstrap e as fontes vêm de CDN, então é preciso estar conectado à internet.
+
+### Contas para testar
+
+| Perfil | Acesso |
 |---|---|
-| `login.php` | Tela igual ao Figma (duas colunas) |
-| `cadastro.php` | Nome, e-mail e senha. **Sem campo de cargo**: toda conta nasce Doador |
-| `senha.php` | Alterar a própria senha |
-| `perfis.php` | Lista de usuários ordenável + trocar perfil (só o admin vê) |
-| `processar_usuario.php` | Recebe todos os formulários da pasta |
-| `funcoes.php` / `repository.php` | Regras / SQL |
+| Administrador | `admin@doatec.local` / `admin2026` |
+| Doador | Crie pelo botão **Cadastrar**: toda conta nova nasce como Doador |
+| Organizador | Cadastre uma conta e promova em **Usuários e perfis**, logado como admin |
 
-**Também cuida de:** este README, o GitHub e o pacote final da entrega.
-**Pronto quando:** os 3 perfis entram e saem, o cadastro nunca cria admin e um doador não consegue abrir `perfis.php`.
+### Roteiro rápido: o teste dos cobertores
 
----
+1. **Admin:** crie uma campanha e, em **Itens e metas**, adicione *Cobertor* com meta 50.
+2. **Doador:** clique em **Quero doar** e prometa 12. O total continua **0**.
+3. **Organizador:** confirme o recebimento dos 12. O total vira **12**.
+4. Outro doador promete 3. O total **continua 12**.
+5. Uma entrega de 2 é confirmada. O total **vira 14**, e confirmar de novo não soma outra vez.
+6. Painel e relatório mostram **14 recebidos e 36 faltando**.
 
-### 🛠️ Pedro Riva — pasta `admin/` + banco
+## Como o código está organizado
 
-**O que faz:** o banco de dados e tudo o que o administrador cadastra.
+```
+DoaTEC/
+├── index.php            → página inicial (painel que muda conforme o perfil)
+├── includes/            → iniciar, segurança, componentes, topo, rodapé e painel
+├── usuarios/            → login, cadastro, troca de senha e perfis
+├── admin/               → campanhas, itens e metas
+├── doador/              → doar e "Minhas doações"
+├── organizador/         → confirmação de entregas, imagem e relatório
+├── assets/              → CSS, JavaScript e ícones
+├── uploads/             → imagens das campanhas (bloqueado para scripts)
+├── database/DoaTEC.sql  → criação do banco
+└── docs/                → modelo do banco e imagens deste README
+```
 
-| Arquivo | O que fazer |
+Cada pasta segue o mesmo padrão:
+
+| Arquivo | Papel |
 |---|---|
-| `database/DoaTEC.sql` | Tabelas, a view do total e o admin inicial — **fazer primeiro, todo mundo depende disso** |
-| `campanha.php` | Criar e editar campanha (título, descrição, local, horário, datas) |
-| `itens.php` | Itens e metas da campanha |
-| `secao_painel.php` | Tabela de campanhas no painel, com Editar, Itens e Pausar/Reabrir |
-| `processar_admin.php` | Recebe todos os formulários da pasta |
-| `funcoes.php` / `repository.php` | Regras / SQL |
+| Páginas (`campanha.php`, `doar.php`...) | HTML com pouco PHP: buscam os dados e montam a tela |
+| `secao_painel.php` | A parte do painel daquele perfil |
+| `processar_*.php` | Recebem o formulário, conferem o perfil e redirecionam com uma mensagem |
+| `funcoes.php` | Regras e validações. Devolvem `'ok'` ou a frase de erro |
+| `repository.php` | Só SQL, sempre com *prepared statement* |
 
-**Entrega para os outros:** `campanha_atual()` e `pontos_da_campanha()`.
-**Também cuida de:** o diagrama do banco (brModelo) e o relatório da entrega.
-**Pronto quando:** o script roda num banco vazio, o admin cadastra tudo pela tela e campanha pausada bloqueia novas doações.
+## Segurança
 
----
+- **Senhas** com SHA-256 e o e-mail como *salt* (`senha_hash()` em `includes/seguranca.php`)
+- **SQL injection:** todas as consultas usam *prepared statements*; a ordenação usa lista branca
+- **XSS:** todo texto vindo do banco ou do usuário passa por `e()` (`htmlspecialchars`)
+- **Permissões:** `exigir_perfil()` em cada página restrita, com o perfil relido do banco a cada acesso
+- **Uploads:** o tipo é conferido pelo conteúdo do arquivo, com nome aleatório e a pasta bloqueada para scripts
+- **Sanitização:** ids com `(int)`, quantidades com `inteiro_entre()` e campos lidos com `post_texto()`
 
-### 💚 Arthur — pasta `doador/` + visual
+## Banco de dados
 
-**O que faz:** tudo o que o doador vê e faz, e o visual do site.
+São 8 tabelas e uma *view*, `vw_arrecadacao_item`, que é o único lugar onde o total é calculado. O modelo completo está em [`docs/mer-der/MER_DoaTEC.pdf`](docs/mer-der/MER_DoaTEC.pdf).
 
-| Arquivo | O que fazer |
-|---|---|
-| `doar.php` | Escolher o item e a quantidade |
-| `secao_painel.php` | "Minhas doações", com botão de cancelar nas pendentes |
-| `processar_doador.php` | Recebe todos os formulários da pasta |
-| `funcoes.php` / `repository.php` | Regras / SQL |
-| `assets/css/style.css` e `includes/componentes.php` | Dono do visual: se alguém precisar de cor ou componente novo, pede para o Arthur |
+## Equipe
 
-**Também cuida de:** o manual com prints (cada pessoa manda os prints das próprias telas).
-**Pronto quando:** o doador registra e cancela só as próprias doações pendentes, e o total não muda até o organizador confirmar.
+Projeto acadêmico da Fatec Araraquara, 2026.
 
----
-
-### 📦 Rhyan — pasta `organizador/`
-
-**O que faz:** confirmar as entregas, a imagem da campanha e o relatório.
-
-| Arquivo | O que fazer |
-|---|---|
-| `secao_painel.php` | Entregas pendentes com "Confirmar recebimento" + enviar/trocar/remover a imagem |
-| `relatorio.php` | Relatório ordenável por nome ou pelo que mais falta |
-| `processar_organizador.php` | Recebe todos os formulários da pasta |
-| `funcoes.php` / `repository.php` | Regras / SQL |
-| `uploads/.htaccess` | Proteção da pasta de imagens |
-
-**Entrega para os outros:** `total_por_item()` — a **única** função que calcula o total. O painel e o relatório usam ela.
-**Também cuida do:** vídeo do YouTube.
-**Pronto quando:** passar no teste dos cobertores (abaixo).
-
----
-
-## 📏 Regras para todo mundo
-
-1. **Página** = HTML + PHP pequeno. **`processar_*.php`** = recebe o formulário e verifica a permissão. **`funcoes.php`** = regras. **`repository.php`** = SQL.
-2. Toda página começa assim:
-   ```php
-   require __DIR__ . '/../includes/iniciar.php';
-   exigir_perfil('ADMIN'); // quem pode abrir
-   ```
-3. **Nunca escreva cor na página.** Use as classes do `style.css` (`btn-primary`, `.rotulo`, `.text-destaque`, `.painel-verde`...).
-4. Repetiu em 2 páginas? Vira função no `includes/componentes.php`.
-5. Funções do `repository.php` começam com `repo_` (os nomes não podem se repetir entre pastas).
-6. **Só a quantidade RECEBIDA conta no total.** Ninguém soma quantidades na tela: use `total_por_item()`.
-7. Uma branch por tarefa, e alguém do grupo revisa antes de juntar na `main`.
-
-## 🎨 Paleta do Figma
-
-| Cor | Hex | Uso |
-|---|---|---|
-| Verde | `#1B4A40` | Botão principal, painel verde, links |
-| Verde escuro | `#143A32` | Rodapé, hover |
-| Laranja | `#F2A469` | Destaque em títulos |
-| Laranja forte | `#D9772B` | Rótulos em caixa alta |
-| Creme | `#F5F3EE` | Fundo |
-| Texto / texto suave | `#1F2B28` / `#5E6B66` | Textos |
-| Borda | `#E3E0D8` | Bordas e campos |
-
-Fonte: **DM Sans**. Os valores ficam só em `assets/css/style.css` — se mudar no Figma, muda lá.
-
-## 🧪 Teste dos cobertores (todo mundo junto, no final)
-
-1. Meta de 50 cobertores, 12 já recebidos.
-2. Alguém promete 3 → **continua 12**.
-3. Entrega 2 e o organizador confirma → **vira 14**.
-4. Clica em confirmar de novo → **continua 14**.
-5. Painel e relatório mostram **14 recebidos e 36 faltando**.
-
-## ⏭️ Ordem de trabalho
-
-1. **Riva faz o `database/DoaTEC.sql` primeiro.** Enquanto isso, os outros montam o HTML das telas.
-2. Riva entrega `campanha_atual()` e Rhyan entrega `total_por_item()` → o painel ganha vida.
-3. Cada um termina a própria pasta.
-4. Teste dos cobertores → prints → manual → vídeo → entrega.
+- Arthur dos Santos Santana
+- Pedro Henrique Riva
+- Rhyan dos Anjos Andrade

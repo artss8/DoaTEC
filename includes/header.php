@@ -1,21 +1,9 @@
 <?php
-/*
- * DoaTEC — includes/header.php
- * Dono: Pessoa 1 · PRONTO
- * Topo idêntico em todas as páginas (exigência do enunciado), no visual do
- * Figma: logo à esquerda; à direita, avatar com a inicial, nome, perfil e
- * botão Sair (ou Entrar / Cadastrar para visitante).
- * Antes de incluir, a página pode definir $titulo_pagina = '...';
- */
+// Topo igual em todas as páginas (Arthur). Antes do require, a página define $titulo_pagina.
+if (!defined('BASE_URL')) { exit; }
+
 $usuario_topo = usuario_logado();
-
-// Inicial do nome para o avatar (ex.: "Marina Costa" -> "M")
-$inicial_topo = '';
-if ($usuario_topo) {
-    $inicial_topo = mb_strtoupper(mb_substr($usuario_topo['nome_usuario'], 0, 1));
-}
-
-// Perfil escrito do jeito que aparece no Figma
+$inicial_topo = $usuario_topo ? mb_strtoupper(mb_substr($usuario_topo['nome_usuario'], 0, 1)) : '';
 $perfis_topo = ['DOADOR' => 'Doador', 'ORGANIZADOR' => 'Organizador', 'ADMIN' => 'Administrador'];
 ?>
 <!DOCTYPE html>
