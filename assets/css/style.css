@@ -217,6 +217,13 @@ a:hover {
     color: var(--dt-texto);
 }
 
+/* A seta do select fica à direita: o texto não pode passar por baixo dela */
+.form-select {
+    padding-right: 2.75rem;
+    background-position: right 1rem center;
+    text-overflow: ellipsis;
+}
+
 .form-control::placeholder {
     color: #9AA39F;
 }

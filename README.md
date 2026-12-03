@@ -13,7 +13,9 @@ Quem organiza confirma o que realmente chegou ao ponto de coleta.
 ![XAMPP](https://img.shields.io/badge/XAMPP-local-FB7A24?logo=xampp&logoColor=white)
 ![Fatec](https://img.shields.io/badge/Fatec-Araraquara-B20000)
 
-<img src="docs/img/painel.png" alt="Painel do DoaTEC com a Campanha do Agasalho" width="820">
+<img src="docs/img/painel.png" alt="Painel do DoaTEC com a Campanha do Leite" width="820">
+
+**[▶ Vídeo do sistema funcionando](https://youtu.be/Fxr6Z4rYXNs)** · **[Manual de Utilização](docs/Manual_Utilizacao_DoaTEC.pdf)** · **[Relatório](docs/Relatorio_DoaTEC.pdf)**
 
 </div>
 
@@ -25,7 +27,17 @@ O **DoaTEC** nasceu de um problema comum em campanhas solidárias: muita gente q
 
 O sistema resolve isso com uma regra simples: **só conta no total o que o organizador confirmou ter recebido**. Prometer uma doação registra a intenção, mas o número só sobe quando a entrega acontece.
 
-O projeto foi desenvolvido para a **Curricularização da Extensão** do 4º semestre de **Análise e Desenvolvimento de Sistemas** da **Fatec Araraquara**, nas disciplinas de **Programação Web** e **Banco de Dados**. A campanha piloto é a **Campanha do Agasalho**.
+O projeto foi desenvolvido para a **Curricularização da Extensão** do 4º semestre de **Análise e Desenvolvimento de Sistemas** da **Fatec Araraquara**, nas disciplinas de **Programação Web** e **Banco de Dados**. Os exemplos usam as duas campanhas que a Fatec já realizou: a **Campanha do Leite** e a **Campanha de Doação de Roupas**.
+
+## Documentação
+
+| Documento | Onde está |
+|---|---|
+| 🎬 Vídeo do sistema funcionando | [youtu.be/Fxr6Z4rYXNs](https://youtu.be/Fxr6Z4rYXNs) |
+| 📘 Manual de Utilização (todas as operações, com telas) | [`docs/Manual_Utilizacao_DoaTEC.pdf`](docs/Manual_Utilizacao_DoaTEC.pdf) |
+| 📄 Relatório (descrição, banco, segurança, instalação e código-fonte em anexo) | [`docs/Relatorio_DoaTEC.pdf`](docs/Relatorio_DoaTEC.pdf) |
+| 🗄️ Script de criação do banco | [`database/DoaTEC.sql`](database/DoaTEC.sql) |
+| 🧩 Modelo do banco de dados | [`docs/mer-der/MER_DoaTEC.pdf`](docs/mer-der/MER_DoaTEC.pdf) |
 
 ## O que dá para fazer
 
@@ -72,11 +84,11 @@ O projeto foi desenvolvido para a **Curricularização da Extensão** do 4º sem
 
 > O Bootstrap e as fontes vêm de CDN, então é preciso estar conectado à internet.
 
-### Contas para testar
+### Primeiro acesso
 
 | Perfil | Acesso |
 |---|---|
-| Administrador | `admin@doatec.local` / `admin2026` |
+| Administrador | `admin@doatec.local` / `admin2026` (troque em **Alterar senha** depois de entrar) |
 | Doador | Crie pelo botão **Cadastrar**: toda conta nova nasce como Doador |
 | Organizador | Cadastre uma conta e promova em **Usuários e perfis**, logado como admin |
 
@@ -102,7 +114,7 @@ DoaTEC/
 ├── assets/              → CSS, JavaScript e ícones
 ├── uploads/             → imagens das campanhas (bloqueado para scripts)
 ├── database/DoaTEC.sql  → criação do banco
-└── docs/                → modelo do banco e imagens deste README
+└── docs/                → relatório, manual, modelo do banco e imagens deste README
 ```
 
 Cada pasta segue o mesmo padrão:

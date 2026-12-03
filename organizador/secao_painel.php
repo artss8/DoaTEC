@@ -19,7 +19,7 @@ $tem_imagem = !empty($campanha['img_campanha']);
     <p class="rotulo">Recebimentos</p>
     <h2 class="titulo-secao">Entregas aguardando confirmação</h2>
     <p class="texto-suave">
-        Doações da campanha <strong><?= e($campanha['titulo_campanha']) ?></strong>.
+        Campanha: <strong><?= e($campanha['titulo_campanha']) ?></strong>.
         Confira a quantidade que chegou ao ponto de coleta. Só o que for confirmado entra no total.
     </p>
 
